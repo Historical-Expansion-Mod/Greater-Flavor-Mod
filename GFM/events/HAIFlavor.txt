@@ -475,7 +475,7 @@ country_event = {
 	picture = "battle_of_las_carreras"
 	fire_only_once = yes
 	
-	mean_time_to_happen = { months = 2 }
+	mean_time_to_happen = { months = 4 }
 	
 	trigger = {
 		tag = HAI
@@ -942,6 +942,7 @@ country_event = {
 	option = {
 		name = "Our feelings toward Spain remain the same..."
 		clr_country_flag = santana_is_back
+		random_country = { limit = { primary_culture = spanish OR = { tag = SPA tag = SPC } } country_event = 600300 }
 		add_country_modifier = { name = european_military_mission duration = 1000 }
 		ai_chance = { factor = 1 }
 	}
@@ -978,6 +979,7 @@ country_event = {
 		year = 1861
 		OR = { tag = SPA tag = SPC tag = IBR tag = USA }
 		is_vassal = no
+		DOM = { war = no is_vassal = no }
 		has_country_flag = prefered_partner
 	}
 	
@@ -992,12 +994,12 @@ country_event = {
 	id = 600301
 	title = "The Plebiscite for Annexation" 
 	desc = "EVTDESC600301" 
-	picture = "tobbaco_plantation"
+	picture = "governor_santana"
 	is_triggered_only = yes
 	
 	option = {
 		name = "They will be forced to annex us now, or else."
-		FROM = { USA = { country_event = 600302 } }
+		FROM = { country_event = 600302 }
 		ai_chance = { factor = 1 modifier = { factor = 0 part_of_sphere = yes sphere_owner = { ai = no } } }
 	}
 	
@@ -1117,7 +1119,7 @@ country_event = {
 	is_triggered_only = yes
 	
 	option = {
-		name = "What a relief..."
+		name = "What a relief... §G(Gain 50,000¤)§W"
 		treasury = 50000
 		any_owned = { limit = { is_core = THIS } add_province_modifier = { name = local_economic_upturn duration = 365 } }
 		ai_chance = { factor = 1 }
@@ -1140,18 +1142,18 @@ country_event = {
 	}
 	
 	option = {
-		name = "Dissidents like Rodríguez will begin preparations to liberate the Republic..."
+		name = "Dissidents like Rodríguez will begin preparing to liberate the Republic..."
 		clr_country_flag = ready_for_restoration
-		any_pop = { limit = { has_pop_culture = caribeno } militancy = 2 consciousness = 2}
+		any_pop = { limit = { has_pop_culture = caribeno } militancy = 2 consciousness = 2 }
 		set_country_flag = restoration_can_begin
 		ai_chance = { factor = 1 }
 	}
 	
 	option = {
-		name = "We will bide our time. Dismiss Haitian support on the matter..."
+		name = "We will bide our time, for now..."
 		clr_country_flag = ready_for_restoration
-		any_pop = { limit = { has_pop_culture = caribeno } militancy = 2 consciousness = 2}
-		set_country_flag = grito_de_moca
+		any_pop = { limit = { has_pop_culture = caribeno } militancy = 2 consciousness = 2 }
+		random_owned = { limit = { owner = { overlord = { primary_culture = spanish is_our_vassal = DOM } } } owner = { set_country_flag = grito_de_moca } }
 		ai_chance = { factor = 0 }
 	}
 }
@@ -1410,7 +1412,7 @@ country_event = {
 	id = 600375
 	title = "The Nature of the Restoration War" 
 	desc = "EVTDESC600375"
-	picture = "governor_santana"
+	picture = "battle_of_monte_cristi"
 	is_triggered_only = yes
 	
 	option = {
@@ -1522,6 +1524,77 @@ country_event = {
 	}
 }
 
+country_event = {
+	id = 600378
+	title = "Grito de Moca, Lares y Yara" 
+	desc = "EVTDESC600378"
+	picture = "grito_de_lares"
+	fire_only_once = yes
+	
+	mean_time_to_happen = { days = 15 }
+	
+	trigger = {
+		year = 1868
+		tag = DOM		
+		month = 6
+		is_vassal = yes
+		has_country_flag = grito_de_moca
+	}
+	
+	option = {
+		name = "For Freedom! For the Antilles! §RDeclares war on the Spanish§W"
+		DOM = { all_core = { add_core = CRB } }
+		CUB = { all_core = { add_core = CRB } }
+		PRI = { all_core = { add_core = CRB } }
+		change_tag = CRB
+		government = democracy
+		overlord = { any_owned = { limit = { OR = { is_core = CUB is_core = PRI } } secede_province = THIS } country_event = 600379 }
+		any_pop = { limit = { has_pop_culture = caribeno } militancy = -2 consciousness = -2 }
+		ai_chance = { factor = 1 }
+	}
+	
+	option = {
+		name = "Those are unconsequential demonstrations. Nothing than that"
+		clr_country_flag = grito_de_moca
+		any_pop = { limit = { has_pop_culture = caribeno } militancy = -2 consciousness = -2 }
+		set_country_flag = grito_de_moca
+		ai_chance = { factor = 0 }
+	}
+}
+
+country_event = {
+	id = 600379
+	title = "The Antillean War" 
+	desc = "EVTDESC600379"
+	picture = "grito_de_lares"
+	fire_only_once = yes
+	
+	mean_time_to_happen = { days = 15 }
+	
+	trigger = {
+		year = 1868
+		tag = DOM		
+		month = 6
+		is_vassal = yes
+		has_country_flag = grito_de_moca
+	}
+	
+	option = {
+		name = "We will muffle these crys for freedom §RDeclares war on the Antilles§W"
+		any_pop = { scaled_militancy = { issue = jingoism factor = -5 } scaled_militancy = { issue = pro_military factor = -1 } }
+		war = { target = CRB attacker_goal = { casus_belli = conquest_any } defender_goal = { casus_belli = status_quo } }
+		ai_chance = { factor = 1 }
+	}
+	
+	option = {
+		name = "Let them go!"
+		prestige = -15
+		release_vassal = CRB
+		any_pop = { scaled_militancy = { issue = jingoism factor = 4 } scaled_militancy = { issue = pro_military factor = 2 } scaled_militancy = { issue = pacifism factor = -2 } }
+		ai_chance = { factor = 0 }
+	}
+}
+
 
 country_event = {
 
@@ -1556,6 +1629,104 @@ country_event = {
     }
 }
 
+
+country_event = {
+
+    id = 600380
+    title = "A Border Treaty with Haiti?"
+    desc = "EVTDESC600380"
+    picture = "Bankruptcy"
+
+    fire_only_once = yes
+
+    trigger = {
+        tag = DOM
+        year = 1929
+        war = no
+		exists = HAI
+		relation = { who = HAI value = 50 }
+        NOT = { truce_with = HAI }
+    }
+
+    mean_time_to_happen = { months = 1 }
+
+    option = {
+        name = "It would be a nice gesture to celebrate peace between our nations."
+        HAI = { country_event = 600381 }
+		ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = "We can't risk giving Haiti an inch of our territory!"
+        any_pop = { consciousness = 1 }
+		ai_chance = { factor = 0 }
+    }
+}
+
+
+country_event = {
+
+    id = 600381
+    title = "A Border Treaty with the Dominicans?"
+    desc = "EVTDESC600381"
+    picture = "Bankruptcy"
+
+    is_triggered_only = yes
+
+    option = {
+        name = "It was about time we settled this matter..."
+		relation = { who = FROM value = 25 }
+        any_owned = { limit = { is_core = THIS } remove_core = DOM }
+		any_owned = { limit = { is_core = DOM } secede_province = DOM }
+        FROM = { country_event = 600382 }
+		ai_chance = { factor = 1 }
+    }
+
+    option = {
+        name = "We rather leave the matter unadressed..."
+		relation = { who = FROM value = -25 }
+        FROM = { country_event = 600383 }
+		ai_chance = { factor = 0 }
+    }
+}
+
+
+country_event = {
+
+    id = 600382
+    title = "The $YEAR$ Dominican-Haitian Border Treaty"
+    desc = "EVTDESC600382"
+    picture = "Bankruptcy"
+
+    is_triggered_only = yes
+
+    option = {
+        name = "Peace! Forever!"
+		relation = { who = FROM value = 25 }
+        any_owned = { limit = { is_core = THIS } remove_core = HAI }
+		any_owned = { limit = { is_core = HAI } secede_province = HAI }
+		ai_chance = { factor = 1 }
+    }
+}
+
+
+country_event = {
+
+    id = 600383
+    title = "Haitians Refuse the Border Treaty"
+    desc = "EVTDESC600383"
+    picture = "Bankruptcy"
+
+    is_triggered_only = yes
+
+    option = {
+        name = "Peace! Forever!"
+		relation = { who = FROM value = -25 }
+        any_owned = { limit = { is_core = THIS } remove_core = HAI }
+		ai_chance = { factor = 1 }
+    }
+}
+
 country_event = {
 
     id = 45104
@@ -1569,12 +1740,9 @@ country_event = {
         year = 1844
         tag = HAI
         owns = 2214
-        owns = 2216
-        2214 = { is_core = HAI }
-        2216 = { is_core = HAI }
+        2214 = { is_core = HAI is_core = DOM }
         exists = yes
 		is_vassal = no
-        any_owned_province = { is_core = DOM average_militancy = 6 }
         NOT = { year = 1870 }
     }
 
@@ -1587,12 +1755,13 @@ country_event = {
         remove_accepted_culture = caribeno
         remove_accepted_culture = afro_latino
         any_owned = {
-            limit = { is_core = DOM }
+            limit = { is_core = DOM NOT = { province_id = 3309 } }
             any_pop = { militancy = -9 consciousness = -9 }
             remove_province_modifier = nationalist_agitation
             secede_province = DOM
         }
         DOM = {
+			ruling_party_ideology = reactionary
             define_general = { name = "Pedro Santana" personality = defence_3.1 background = attack_4.1 }
             add_country_modifier = { name = unrecognized_country duration = 3650 }
         }
@@ -1678,6 +1847,7 @@ country_event = {
             secede_province = DOM
         }
         DOM = {
+			ruling_party_ideology = reactionary
             define_general = { name = "Pedro Santana" personality = defence_3.1 background = attack_4.1 }
             add_country_modifier = { name = unrecognized_country duration = 3650 }
         }
