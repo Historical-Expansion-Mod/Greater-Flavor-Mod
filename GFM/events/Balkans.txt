@@ -1,31 +1,95 @@
-#Sex
+#Serbian events
 country_event = {
 	
-    #Turkish Constitution of 1838 - Source http://users.ox.ac.uk/~oaces/conference/papers/Bojan_Mitrovic.pdf
-    id = 5000000
-    title = "EVTNAME5000000"
-    desc = "EVTDESC65000000"
-    picture = "deputation_to_milos"
+    id = 801114
+    title = "Mileta's Revolt"
+    desc = "EVTDESC801114"
+    picture = "2nd_serbian_revolt"
 
     fire_only_once = yes
 
     trigger = {
+		has_global_flag = eighteenthirty_startdate
+        year = 1835
         tag = SER
-        year = 1838
-        in_sphere = TUR
-        NOT = { year = 1840 }
     }
 
-    mean_time_to_happen = { months = 3 }
+    mean_time_to_happen = { days = 1 }
+
+    option = {
+        name = "Let us all try to correct ourselves and forgive each other"
+        plurality = 5
+        any_pop = { militancy = -1 consciousness = 1 }
+		country_event = { id = 801115 days = 44 }
+        ai_chance = { factor = 1 }
+    }
+}
+
+country_event = {
+	
+    #Serbian Constitution of 1835
+    id = 801115
+    title = "The Candlemas Constitution"
+    desc = "EVTDESC801115"
+    picture = "candlemas_constitution" #Personally, I think the image is aura
+
+    is_triggered_only = yes
+
+    option = {
+        name = "A French sappling in a Turkish forest..."
+        plurality = 10
+		government = prov_gov_liberal
+		random_country = { limit = { tag = TUR exists = yes } country_event = { id = 801116 days = 55 } }
+		political_reform = no_slavery
+		political_reform = culture_voting_only
+        any_pop = { militancy = -2 consciousness = -2 }
+        ai_chance = { factor = 1 }
+    }
+}
+
+country_event = {
+	
+    #Serbian Constitution of 1835 - Turkey gets a say
+    id = 801116
+    title = "The Candlemas Constitution"
+    desc = "EVTDESC801116"
+    picture = "candlemas_constitution"
+
+    is_triggered_only = yes
+
+    option = {
+        name = "Demand they to repeal the constitution!"
+		FROM = { country_event = 5000000 }
+        any_pop = { scaled_militancy = { factor = -2  ideology = reactionary } scaled_militancy = { factor = -1 ideology = conservative } }
+        ai_chance = { factor = 1 }
+    }
+
+    option = {
+        name = "Leave them be..."
+		prestige = -5
+		relation = { who = AUS value = -50 }
+		relation = { who = RUS value = -50 }
+        any_pop = { scaled_militancy = { factor = 4  ideology = reactionary } scaled_militancy = { factor = 4 ideology = conservative } }
+        ai_chance = { factor = 0 }
+    }
+}
+
+country_event = {
+	
+    #Turkish Constitution of 1838 - Source http://users.ox.ac.uk/~oaces/conference/papers/Bojan_Mitrovic.pdf
+    id = 5000000
+    title = "Repealing the Candlemas Constitution?"
+    desc = "EVTDESC65000000"
+    picture = "deputation_to_milos"
+
+    is_triggered_only = yes
 
     option = {
         name = "EVT5000000OPTA"
         prestige_factor = -0.1
-        any_pop = { militancy = 1 consciousness = 2 }
+		government = colonial_company
+        any_pop = { militancy = 2 consciousness = 2 }
         add_country_modifier = { name = power_vacuum duration = 1460 }
-		political_reform = serfdom
-		political_reform = state_press
-		political_reform = no_meeting
         TUR = { diplomatic_influence = { who = THIS value = 50 } }
         AUS = { diplomatic_influence = { who = THIS value = 50 } }
         RUS = { diplomatic_influence = { who = THIS value = 25 } }
@@ -33,16 +97,18 @@ country_event = {
     }
 
     option = {
-        name = "EVT5000000OPTB"
+        name = "We refuse the Turkish outrageous demands. §RWill lead to war§W"
         prestige = 15
         TUR = { relation = { who = THIS value = -200 } country_event = 13202 }
         AUS = {
-            casus_belli = { target = SER type = add_to_sphere months = 36 }
+            leave_alliance = THIS
+			casus_belli = { target = SER type = add_to_sphere months = 36 }
             diplomatic_influence = { who = THIS value = -200 }
             relation = { who = THIS value = -100 }
         }
         RUS = {
-            casus_belli = { target = SER type = add_to_sphere months = 36 }
+            leave_alliance = THIS
+			casus_belli = { target = SER type = add_to_sphere months = 36 }
             diplomatic_influence = { who = THIS value = -200 }
             relation = { who = THIS value = -100 }
         }
@@ -54,6 +120,109 @@ country_event = {
                 TUR = { NOT = { military_score = THIS } }
             }
         }
+    }
+}
+
+country_event = {
+	
+    id = 801117
+    title = "Serbian Defiance"
+    desc = "EVTDESC801117"
+    picture = "deputation_to_milos"
+
+    is_triggered_only = yes
+
+    option = {
+        name = "They leave us no choice. §RDeclares War on Serbia§W"
+        prestige = 5
+		set_country_flag = constitution_war
+		war = { target = SER attacker_goal = { casus_belli = make_puppet_no_infamy } }
+        ai_chance = { factor = 1 }
+    }
+
+    option = {
+        name = "The Serbians have earned their freedom again. We won't test them again."
+        prestige = -15
+        any_pop = { scaled_militancy = { factor = 4 ideology = liberal } scaled_militancy = { factor = 4 ideology = radical } }
+        relation = { who = AUS value = -100 }
+        relation = { who = RUS value = -100 }
+        ai_chance = { factor = 0 }
+    }
+}
+
+country_event = {
+	
+    id = 801118
+    title = "The Hatt-i-Sharif of $YEAR$"
+    desc = "EVTDESC801118"
+    picture = "deputation_to_milos"
+
+    fire_only_once = yes
+
+    trigger = {
+        tag = TUR
+		has_country_flag = constitution_war
+		SER = { government = prov_gov_liberal truce_with = THIS is_vassal = no }
+    }
+
+    mean_time_to_happen = { months = 3 }
+
+    option = {
+        name = "As if things couldn't get worse."
+        prestige = -15
+		SER = { country_event = 801120 }
+		any_pop = { limit = { OR = { has_pop_culture = serb has_pop_culture = bulgarian has_pop_culture = albanian has_pop_culture = greek } } militancy = 4 consciousness = 2 }
+        any_owned = { limit = { OR = { is_core = SER is_core = BUL is_core = ALB is_core = GRE } } add_province_modifier = { name = nationalist_agitation duration = 3650 } }
+		ai_chance = { factor = 1 }
+    }
+}
+
+country_event = {
+	
+    id = 801120
+    title = "The Hatt-i-Sharif of $YEAR$"
+    desc = "EVTDESC801120"
+    picture = "deputation_to_milos"
+
+    is_triggered_only = yes
+
+    option = {
+        name = "As if things couldn't get any better!"
+        prestige = 15
+		plurality = 10
+		any_owned = { limit = { is_core = SER } remove_core = TUR }
+		ai_chance = { factor = 1 }
+    }
+}
+
+country_event = {
+	id = 801119
+    title = "The Turkish Constitution"
+    desc = "EVTDESC801119"
+    picture = "deputation_to_milos"
+
+    fire_only_once = yes
+
+    trigger = {
+        tag = SER
+        year = 1838
+		government = colonial_company
+        in_sphere = TUR
+        NOT = { year = 1840 }
+    }
+
+    mean_time_to_happen = { months = 3 }
+
+    option = {
+        name = "It could have been worse I guess"
+        prestige_factor = -0.1
+        any_pop = { militancy = -0.5 consciousness = -0.5 }
+		political_reform = state_press
+		political_reform = no_meeting
+        relation = { who = AUS value = 25 }
+        relation = { who = RUS value = 25 }
+        relation = { who = TUR value = 25 }
+        ai_chance = { factor = 1 }
     }
 }
 
