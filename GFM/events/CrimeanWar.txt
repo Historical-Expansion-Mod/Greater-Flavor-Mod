@@ -562,6 +562,7 @@ country_event = {
     is_triggered_only = yes
 
     option = {
+        name = "Finally!"
         BOR = { set_country_flag = crimean_surrender end_war = RUS }
         FRA = { set_country_flag = crimean_surrender end_war = RUS }
         RUS = { country_event = 97509 }
@@ -596,9 +597,7 @@ country_event = {
             province_control_days = 90
         }
         national_provinces_occupied = .60
-        NOT = { has_global_flag = treaty_of_paris_1856 }
-        NOT = { has_global_flag = treaty_of_paris_russia }
-        NOT = { has_country_flag = crimean_surrender }
+        NOT = { has_global_flag = treaty_of_paris_1856 has_global_flag = treaty_of_paris_russia has_country_flag = crimean_surrender }
     }
 
     mean_time_to_happen = {
@@ -664,6 +663,7 @@ country_event = {
 
     option = {
         name = "EVT97509OPTA"
+        add_country_modifier = { name = recently_lost_war duration = 1825 }
         any_country = {
             limit = {
                 OR = { tag = FROM vassal_of = FROM alliance_with = FROM }
@@ -715,12 +715,13 @@ country_event = {
         random_country = {
             limit = { tag = WAL vassal_of = THIS }
             THIS = { release_vassal = WAL }
-            RUS = { create_vassal = WAL }
+            RUS = { create_vassal = WAL create_alliance = WAL }
         }
         random_country = {
             limit = { tag = MOL vassal_of = THIS }
-            THIS = { release_vassal = MOL }
-            RUS = { create_vassal = MOL }
+            any_owned = { limit = { is_core = RUS } secede_province = THIS }
+            THIS = { release_vassal = MOL any_owned = { limit = { is_core = RUS } secede_province = RUS } }
+            RUS = { create_vassal = MOL create_alliance = MOL }
         }
 		any_country = {
 			limit = {
@@ -915,13 +916,13 @@ country_event = {
 		random_owned = { limit = { owner = { SWE = { owns = 343 } } } owner = { 348 = { fort = -3 naval_base = -3 secede_province = SWE remove_core = RUS } } }
 		random_owned = { limit = { owner = { SCA = { owns = 343 } } } owner = { 348 = { fort = -3 naval_base = -3 secede_province = SCA remove_core = RUS } } }
         ROM = { all_core = { remove_core = RUS } }
-		random_owned = { limit = { owner = { is_our_vassal = WAL } } owner = { release_vassal = WAL }}
-        random_owned = { limit = { owner = { is_our_vassal = MOL } } owner = { release_vassal = MOL }}
-        random_owned = { limit = { owner = { is_our_vassal = ROM } } owner = { release_vassal = ROM }}
+		random_owned = { limit = { owner = { is_our_vassal = WAL } } owner = { release_vassal = WAL } }
+        random_owned = { limit = { owner = { is_our_vassal = MOL } } owner = { release_vassal = MOL } }
         any_owned = { limit = { OR = { region = MOL_673 province_id = 678 province_id = 673 } } add_core = MOL secede_province = MOL }
 		any_owned = { limit = { region = WAL_665 } add_core = WAL secede_province = WAL }
 		any_owned = { limit = { region = TUR_674 } secede_province = TUR }
-		TUR_674 = { add_core = ROM add_core = TUR }
+        random_owned = { limit = { owner = { is_our_vassal = ROM } } owner = { release_vassal = ROM } ROM = { inherit = MOL inherit = WAL } }
+        TUR_674 = { add_core = ROM add_core = TUR }
 		WAL = { any_pop = { militancy = -8 } }
 		MOL = { any_pop = { militancy = -8 } }
         random_owned = { limit = { owner = { MOL = { is_vassal = no ai = yes } } } TUR = { create_vassal = MOL create_alliance = MOL } MOL = { government = colonial_company } }
