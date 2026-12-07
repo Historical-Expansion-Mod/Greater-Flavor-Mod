@@ -619,12 +619,13 @@ political_decisions = {
 
     #Treaty of Fusion, fast route to forming Fernandine Iberia
     treaty_of_fusion = {
-        picture = "create_iberia"
+        picture = "iberian_hegemony"
         potential = {
             tag = SPA
             has_global_flag = king_fernando_rules
             POR = { exists = yes }
-            NOT = { has_country_flag = treaty_of_fusion }
+            NOT = { has_country_flag = treaty_of_fusion has_country_flag = non_tof_ibr }
+            capital_scope = { continent = europe }
         }
         allow = {
             is_greater_power = yes
@@ -692,6 +693,78 @@ political_decisions = {
                 add_core = IBR
                 add_province_modifier = { name = federal_autonomy duration = -1 }
                 any_pop = { militancy = 2 consciousness = 2 }
+            }
+            political_reform = federalism
+            clr_country_flag = stay_confederalist
+            set_country_flag = stay_federalist
+        }
+    }
+
+    #Treaty of Union for Iberia, completes the slow Iberia integration path
+    treaty_of_union_ibr = {
+        picture = "create_iberia"
+        potential = {
+            tag = SPA
+            has_country_flag = non_tof_ibr
+            POR = { vassal_of = THIS }
+            capital_scope = { continent = europe }
+        }
+
+        allow = {
+            mass_politics = 1
+            owns = 487
+            relation = { who = POR value = 100 }
+            is_sphere_leader_of = POR
+            OR = {
+                upper_house = { ideology = liberal value = 0.20 }
+                upper_house = { ideology = radical value = 0.20 }
+            }
+        }
+
+        effect = {
+            prestige = 10
+            inherit = POR
+            political_reform = federalism
+            clr_country_flag = stay_regionalist
+            set_country_flag = stay_federalist
+            POR = { all_core = { add_core = IBR } }
+            capital = 486
+            change_tag = IBR
+            add_accepted_culture = portuguese
+            add_accepted_culture = catalan
+            add_accepted_culture = basque
+            add_accepted_culture = galician
+            random_owned = {
+                limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+                owner = { country_event = 8365936 }
+            }
+        }
+    }
+
+    accept_portuguese_ibr = {
+        picture = "accept_portuguese_ibr"
+        potential = {
+            tag = IBR
+            NOT = { primary_culture = portuguese accepted_culture = portuguese }
+        }
+
+        allow = {
+            mass_politics = 1
+            citizenship_policy = full_citizenship
+            citizens_rights = all_voting_pops
+            NOT = { any_owned_province = { is_core = POR average_militancy = 4 } }
+        }
+
+        effect = {
+            prestige = -30
+            add_accepted_culture = portuguese
+            random_owned = {
+                limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+                owner = { country_event = 8365936 }
+            }
+            any_pop = {
+                limit = { is_culture = portuguese }
+                militancy = -2 consciousness = -2
             }
         }
     }
