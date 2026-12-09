@@ -636,7 +636,7 @@ country_event = {
 #Candidacy of Fernando de Coburgo (father of the Portuguse king)
 country_event = {
     id = 46872845
-    title = "The Progressive Candidate"
+    title = "The Progressive's Candidate"
     desc = "PROGRESSIVECANDIDATE"
     picture = "spa_progressive_candidate"
     fire_only_once = yes
@@ -648,13 +648,8 @@ country_event = {
 		month = 5
 		government = prov_gov_liberal
         has_global_flag = por_liberal_victory
-        474 = { NOT = { owned_by = POR } }
-        477 = { NOT = { owned_by = POR } }
-        484 = { NOT = { owned_by = POR } }
-        512 = { NOT = { owned_by = POR } }
-        518 = { NOT = { owned_by = SPA } }
-        521 = { NOT = { owned_by = SPA } }
-        525 = { NOT = { owned_by = SPA } }
+        NOT = { any_owned_province = { is_core = POR } }
+        POR = { NOT = { any_owned_province = { is_core = SPA } } }
         POR = { exists = yes OR = { government = prussian_constitutionalism government = semi_constitutional_empire government = hms_government government = constitutional_empire } }
     }
 
@@ -1432,18 +1427,22 @@ country_event = {
 		is_vassal = no
 		OR = {
 			SPA = { exists = no }
-			SPA = {
-				exists = yes
-				truce_with = THIS
-				war = no
-			}
+            AND = {
+                NOT = { has_global_flag = por_war_for_spa }
+                SPA = { exists = yes truce_with = THIS war = no }
+            }
+            AND = {
+                has_global_flag = por_war_for_spa
+                NOT = { war_with = POR }
+                POR = { has_country_flag = lost_the_war }
+            }
 		}
     }
     
     mean_time_to_happen = { days = 1 }
 
     option = {
-        name = "All institutions shall serve the king"
+        name = "Our king has the absolute authority"
         clr_global_flag = third_carlist_war
 		set_global_flag = carlist_flag
         inherit = SPA
@@ -1802,7 +1801,7 @@ country_event = {
     }
 }
 
-#Fernando is couped by the conservatives
+#Fernando is couped by the military
 country_event = {
     id = 37737
     title = "The Coup Against Fernando"
@@ -1856,7 +1855,11 @@ country_event = {
             scaled_consciousness = { ideology = liberal factor = 4 }
             scaled_militancy = { ideology = radical factor = 2 }
         }
-        #POR = { country_event = { } }
+        leave_alliance = POR
+        relation = { who = POR value = -200 }
+        diplomatic_influence = { who = POR value = -600 }
+        POR = { diplomatic_influence = { who = SPA value = -600 } }
+        POR = { country_event = { id = 46872860 days = 5 } }
 		ai_chance = { factor = 1 }
     }
 
@@ -2369,9 +2372,13 @@ country_event = {
     }
 
     option = {
-        name = "The progressive's project can be saved by force §RDeclare War, 10 infamy§W"
-        badboy = 10
+        name = "The progressive's project can be saved by force §RDeclare War, 7 infamy§W"
+        badboy = 7
         set_global_flag = tof_war
+        scaled_militancy = { issue = pacifism factor = 6 }
+        scaled_consciousness = { issue = pacifism factor = 6 }
+        scaled_militancy = { issue = anti_military factor = 3 }
+        scaled_consciousness = { issue = anti_military factor = 3 }
         war = {
 			target = POR
 			attacker_goal = { casus_belli = scripted_war_big }
@@ -2646,6 +2653,187 @@ country_event = {
         diplomatic_influence = { who = POR value = 300 }
         create_vassal = POR
         POR = { any_pop = { limit = { is_primary_culture = yes } militancy = 3 consciousness = 3 } }
+    }
+}
+
+
+#------ EVENTS FOR PORTUGAL REIMPOSING FERNANDO --------------
+
+#Portugal gets notified of the coup
+country_event = {
+    id = 46872860
+    title = "The Deposition of Dom Fernando"
+    desc = "FERNANDOCOUPPOR"
+    picture = "coup_pavia_1874"
+    is_triggered_only = yes
+
+    option = {
+        name = "That throne belongs to him §RDeclare War, 10 infamy§W" #War with Spain
+        badboy = 10
+        scaled_militancy = { issue = pacifism factor = 6 }
+        scaled_consciousness = { issue = pacifism factor = 6 }
+        scaled_militancy = { issue = anti_military factor = 3 }
+        scaled_consciousness = { issue = anti_military factor = 3 }
+        set_global_flag = por_war_for_spa
+        war = {
+			target = SPA
+			attacker_goal = { casus_belli = make_puppet_no_add_wargoal }
+			defender_goal = { casus_belli = humiliate }
+		}
+        ai_chance = { factor = 0 }
+    }
+
+    option = {
+        name = "Spain is a mess we shouldn't be involved in" #Nothing ever happens
+        prestige = -5
+        ai_chance = { factor = 1 }
+    }
+}
+
+#If Portugal Losses
+country_event = {
+    id = 46872861
+    title = "The End of the Fernandine Cause"
+    desc = "PORLOSSESWAR"
+    picture = "dom_fernando_rejects"
+    fire_only_once = yes
+
+    trigger = {
+        tag = POR
+        has_global_flag = por_war_for_spa
+        NOT = { war_with = SPA }
+        OR = {
+            NOT = { SPA = { vassal_of = THIS } }
+            has_country_flag = lost_the_war
+        }
+    }
+
+    mean_time_to_happen = { days = 1 }
+
+    option = {
+        name = "Saddening that they prefer to stay away from us"
+        clr_global_flag = por_war_for_spa
+        clr_country_flag = lost_the_war
+        prestige = -20
+    }
+}
+
+#A war starts against SPC if they still exist
+country_event = {
+    id = 46872862
+    title = "The Carlist Scum"
+    desc = "REMOVECARLISTS"
+    picture = "carlist_defeat"
+    fire_only_once = yes
+
+    trigger = {
+        tag = POR
+        has_global_flag = por_war_for_spa
+        SPA = { vassal_of = THIS }
+        SPC = { exists = yes NOT = { is_vassal = yes } }
+    }
+
+    mean_time_to_happen = { days = 1 }
+
+    option = {
+        name = "Go forth!"
+        create_alliance = SPA
+        war = {
+            target = SPC
+            attacker_goal = { casus_belli = scripted_war_big }
+			defender_goal = { casus_belli = scripted_war_small }
+            call_ally = yes
+        }
+    }
+}
+
+
+#Event for a Portuguese win. Releases the minority states in SPA
+country_event = {
+    id = 46872863
+    title = "Fernando Restored"
+    desc = "FERNANDORESTORED"
+    picture = "portuguese_restoration"
+    fire_only_once = yes
+
+    trigger = {
+        tag = POR
+        has_global_flag = por_war_for_spa
+        NOT = { war_with = SPA war_with = SPC }
+        SPA = { vassal_of = THIS }
+        SPC = { OR = { exists = no has_country_flag = lost_the_war } }
+    }
+
+    mean_time_to_happen = { days = 1 }
+    
+    option = {
+        name = "A necessary step in our great plan"
+        clr_global_flag = third_carlist_war
+        clr_global_flag = por_war_for_spa
+        set_global_flag = king_fernando_rules
+        set_country_flag = portuguese_union
+        prestige = 15
+    #RELEASING THE REGIONAL TAGS
+        random_owned = {
+            limit = { SPC = { has_country_flag = lost_the_war } }
+            SPC = {
+                clr_country_flag = lost_the_war
+                annex_to = SPA
+                all_core = { remove_core = SPC }
+            }
+        }
+        SPA = {
+            any_owned = {
+                limit = { OR = { is_core = GLC is_core = BSQ is_core = CAT } }
+                secede_province = POR
+            }
+        }
+        random_owned = {
+            limit = { GLC = { exists = no } }
+            owner = {
+                any_owned = { limit = { is_core = GLC } secede_province = GLC }
+                create_vassal = GLC
+                any_owned = { limit = { is_core = GLC } secede_province = GLC }
+                diplomatic_influence = { who = GLC value = 600 }
+            }
+        }
+        random_owned = {
+            limit = { BSQ = { exists = no } }
+            owner = {
+                any_owned = { limit = { is_core = BSQ } secede_province = BSQ }
+                create_vassal = BSQ
+                any_owned = { limit = { is_core = BSQ } secede_province = BSQ }
+                diplomatic_influence = { who = BSQ value = 600 }
+            }
+        }
+        random_owned = {
+            limit = { CAT = { exists = no } }
+            owner = {
+                any_owned = { limit = { is_core = CAT } secede_province = CAT }
+                create_vassal = CAT
+                any_owned = { limit = { is_core = CAT } secede_province = CAT }
+                diplomatic_influence = { who = CAT value = 600 }
+            }
+        }
+    #CHANGING SPAIN TO CASTILLE AND REFORMS
+        SPA = {
+            ruling_party_ideology = liberal
+            government = constitutional_empire
+            political_reform = all_trade_unions
+            political_reform = yes_meeting
+            political_reform = free_press
+            political_reform = universal_voting
+            political_reform = state_equal_weight
+            political_reform = proportional_representation
+            political_reform = gerrymandering
+        }
+        relation = { who = SPA value = 100 }
+        diplomatic_influence = { who = SPA value = 600 }
+    #APPLYING THE MODIFIER
+        any_country = {
+            limit = { OR = { tag = POR vassal_of = POR } }
+            add_country_modifier = { name = confederal_distrust duration = -1 }
+        }
     }
 }
 
