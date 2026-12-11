@@ -648,7 +648,6 @@ country_event = {
 		month = 5
 		government = prov_gov_liberal
         has_global_flag = por_liberal_victory
-        NOT = { any_owned_province = { is_core = POR } }
         POR = { NOT = { any_owned_province = { is_core = SPA } } }
         POR = { exists = yes OR = { government = prussian_constitutionalism government = semi_constitutional_empire government = hms_government government = constitutional_empire } }
     }
@@ -671,7 +670,7 @@ country_event = {
     }
     
     option = {
-        name = "It's worthless, he will never accept"
+        name = "It's worthless to try, he will never accept"
         ai_chance = { factor = 1 }
     }
 }
@@ -2482,10 +2481,6 @@ country_event = {
         inherit = POR
         POR = { all_core = { add_core = THIS } }
         #CHANGING TO IBR
-        change_tag = IBR
-        add_accepted_culture = catalan
-        add_accepted_culture = basque
-        add_accepted_culture = galician
         random_owned = {
             limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
             owner = { country_event = 8365936 }
@@ -2498,6 +2493,10 @@ country_event = {
             limit = { is_core = POR }
             add_province_modifier = { name = nationalist_agitation duration = 7300 }
         }
+        change_tag = IBR
+        add_accepted_culture = catalan
+        add_accepted_culture = basque
+        add_accepted_culture = galician
     }
 }
 
@@ -2641,13 +2640,13 @@ country_event = {
         has_global_flag = king_fernando_rules
         NOT = { has_country_flag = treaty_of_fusion }
         war = no
-        POR = { exists = yes }
+        POR = { exists = yes NOT = { has_country_flag = portuguese_union } }
     }
 
     mean_time_to_happen = { months = 1 }
 
     option = {
-        name = "The Progressive's plan is going smoothly"
+        name = "The Iberian project is going smoothly"
         clr_global_flag = king_fernando_rules
         set_country_flag = non_tof_ibr
         relation = { who = POR value = -50 }
@@ -2797,6 +2796,7 @@ country_event = {
                 create_vassal = GLC
                 any_owned = { limit = { is_core = GLC } secede_province = GLC }
                 diplomatic_influence = { who = GLC value = 600 }
+                GLC = { government = prov_gov_liberal }
             }
         }
         random_owned = {
@@ -2806,6 +2806,7 @@ country_event = {
                 create_vassal = BSQ
                 any_owned = { limit = { is_core = BSQ } secede_province = BSQ }
                 diplomatic_influence = { who = BSQ value = 600 }
+                BSQ = { government = prov_gov_liberal }
             }
         }
         random_owned = {
@@ -2815,6 +2816,7 @@ country_event = {
                 create_vassal = CAT
                 any_owned = { limit = { is_core = CAT } secede_province = CAT }
                 diplomatic_influence = { who = CAT value = 600 }
+                CAT = { government = prov_gov_liberal }
             }
         }
     #CHANGING SPAIN TO CASTILLE AND REFORMS
@@ -2828,18 +2830,149 @@ country_event = {
             political_reform = state_equal_weight
             political_reform = proportional_representation
             political_reform = gerrymandering
+            prestige = -200
         }
         relation = { who = SPA value = 100 }
         diplomatic_influence = { who = SPA value = 600 }
     #APPLYING THE MODIFIERS
-        add_country_modifier = { name = confederal_distrust duration = -1 }
+        add_country_modifier = { name = federal_distrust duration = -1 }
         any_country = {
             limit = { vassal_of = POR }
-            add_country_modifier = { name = confederal_distrust duration = -1 }
+            add_country_modifier = { name = federal_distrust duration = -1 }
         }
-        SPA = { any_owned = { limit = { OR = { province_id = 494 province_id = 495 province_id = 496 province_id = 497 } } add_province_modifier = { name = carlist_sympathies duration = -1 } } }
+        SPA = {
+            any_owned = { limit = { OR = { province_id = 494 province_id = 495 province_id = 496 province_id = 497 } } add_province_modifier = { name = carlist_sympathies duration = -1 } }
+            remove_country_modifier = national_instability add_country_modifier = { name = national_instability duration = 7300 }
+        }
         BSQ = { any_owned = { add_province_modifier = { name = carlist_sympathies duration = -1 } } }
         CAT = { any_owned = { limit = { OR = { province_id = 464 province_id = 499 province_id = 500 province_id = 3252 province_id = 3401 province_id = 3433 } } add_province_modifier = { name = carlist_sympathies duration = -1 } } }
     }
 }
 
+#Event for Portugal to form Iberia if they have taken all the decisions (Check FlavourMod_POR for those)
+country_event = {
+    id = 46872864
+    title = "The Iberian Act of Union"
+    desc = "IBRACTOFUNION"
+    picture = "iberian_hegemony"
+    fire_only_once = yes
+    
+    trigger = {
+        war = no
+        has_global_flag = king_fernando_rules
+        has_country_flag = portuguese_union
+        has_country_flag = galicia_secured
+        GLC = { vassal_of = THIS }
+        has_country_flag = catalonia_secured
+        CAT = { vassal_of = THIS }
+        has_country_flag = vasconia_secured
+        BSQ = { vassal_of = THIS }
+        has_country_flag = castile_secured
+        SPA = { vassal_of = THIS }
+    }
+    
+    mean_time_to_happen = { months = 2 }
+
+    option = {
+        name = "Glória à Ibéria"
+    #CLEARING FLAGS
+        clr_global_flag = king_fernando_rules
+        clr_country_flag = galicia_secured
+        clr_country_flag = catalonia_secured
+        clr_country_flag = vasconia_secured
+        clr_country_flag = castile_secured
+        prestige = 10
+    #ANNEXING AND CHANGING TO IBR
+        any_country = {
+            limit = { OR = { tag = GLC tag = BSQ tag = CAT tag = SPA } }
+            annex_to = POR
+        }
+        SPA = { all_core = { add_core = POR } }
+        remove_country_modifier = federal_distrust
+        add_country_modifier = { name = social_taxes_abolished duration = 4380 }
+        change_tag = IBR
+    #CULTURES
+        add_accepted_culture = galician
+        add_accepted_culture = basque
+        add_accepted_culture = catalan
+        add_accepted_culture = spanish
+        random_owned = {
+            limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+            owner = { country_event = 8365936 }
+        }
+    #REFORMS
+        political_reform = no_draft
+        political_reform = federalism
+        clr_country_flag = stay_regionalist
+		set_country_flag = stay_federalist
+    }
+}
+
+#The End of the Portuguese Attempt at an Iberian Union
+country_event = {
+    id = 46872865
+    title = "Chaos in the Iberian Peninsula"
+    desc = "ENDPORIBR"
+    picture = "spain_revolt"
+    fire_only_once = yes
+    
+    trigger = {
+        war = no
+        has_country_flag = portuguese_union
+        OR = {
+            GLC = { NOT = { vassal_of = THIS } }
+            BSQ = { NOT = { vassal_of = THIS } }
+            CAT = { NOT = { vassal_of = THIS } }
+            SPA = { NOT = { vassal_of = THIS } }
+            AND = {
+                year = 1886
+                NOT = {
+                    has_country_flag = galicia_secured
+                    has_country_flag = catalonia_secured
+                    has_country_flag = vasconia_secured
+                    has_country_flag = castile_secured
+                }
+            }
+        }
+    }
+
+    mean_time_to_happen = { days = 1 }
+
+    option = {
+        name = "Maybe our Ambitions were too big"
+    #CLEARING FLAGS
+        clr_country_flag = portuguese_union
+        clr_global_flag = king_fernando_rules
+        clr_country_flag = galicia_secured
+        clr_country_flag = catalonia_secured
+        clr_country_flag = vasconia_secured
+        clr_country_flag = castile_secured
+        prestige = -25
+    #RELEASING GALICIA
+        release_vassal = GLC
+        leave_alliance = GLC
+        relation = { who = GLC value = -300 }
+        diplomatic_influence = { who = GLC value = -600 }
+    #RELEASING CATALONIA
+        release_vassal = CAT
+        leave_alliance = CAT
+        relation = { who = CAT value = -300 }
+        diplomatic_influence = { who = CAT value = -600 }
+    #RELEASING THE BASQUE COUNTRY
+        release_vassal = BSQ
+        leave_alliance = BSQ
+        relation = { who = BSQ value = -300 }
+        diplomatic_influence = { who = BSQ value = -600 }
+    #RELEASING SPAIN
+        release_vassal = SPA
+        leave_alliance = SPA
+        relation = { who = SPA value = -300 }
+        diplomatic_influence = { who = SPA value = -600 }
+    #SILLY
+        any_country = {
+            limit = { has_country_modifier = federal_distrust }
+            remove_country_modifier = federal_distrust
+            government = democracy
+        }
+    }
+}
