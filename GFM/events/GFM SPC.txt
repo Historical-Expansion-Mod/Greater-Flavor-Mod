@@ -1196,9 +1196,16 @@ country_event = {
 	}
 }
 
+#---Event chain for the Carlists forming Iberia (The Iberian Crisis)---
+#Requirements:
+# - Portugal being Miguelist (Achievable through intervention)
+# - Having won the Civil war of Carlos VI
+# - Being a Constitutional Monarchy
+
+#Starting event
 country_event = {
 	id = 46872870
-	title = "The Winds of Liberalism in Iberia"
+	title = "The Winds of Liberalism"
 	desc = "CARLISTIBR"
 	picture = portuguese_liberal_wars
 	fire_only_once = yes
@@ -1211,6 +1218,7 @@ country_event = {
 		is_greater_power = yes
 		has_country_flag = juan_iii
 		has_global_flag = por_absolutist_victory
+		has_country_flag = carlos_vi_victory
 		POR = {
 			exists = yes
 			has_country_flag = monarchy_government
@@ -1225,13 +1233,14 @@ country_event = {
 	mean_time_to_happen = { months = 3 }
 
 	option = {
-		name = "We won't meddle into Portuguese affairs"
+		name = "We won't meddle into Portuguese affairs" #Mandatory Nothing ever Happens option
 		prestige = -10
 		relation = { who = POR value = 30 }
+		ai_chance = { factor = 2 }
 	}
 
 	option = {
-		name = "Pressure them into enacting some reforms §RGain 3 infamy§!"
+		name = "Pressure them into enacting some reforms §RGain 3 infamy§!" #Just Liberal reforms
 		badboy = 3
 		any_pop = {
 			limit = { location = { continent = europe } }
@@ -1240,11 +1249,13 @@ country_event = {
 			scaled_consciousness = { ideology = radical factor = 2 }
 			scaled_militancy = { ideology = radical factor = 2 }
 		}
-		#POR = { country_event = { id = 46872871 days = 10 } }
+		POR = { country_event = { id = 46872871 days = 10 } }
+		ai_chance = { factor = 6 }
 	}
 
 	option = {
-		name = "Maybe Portugal would be better under our guidance §RGain 10 infamy§!"
+		name = "Maybe Portugal would be better under our guidance §RGain 10 infamy§!" #Iberia Option
+		set_global_flag = iberian_crisis
 		badboy = 10
 		any_pop = {
 			limit = { location = { continent = europe } }
@@ -1253,10 +1264,12 @@ country_event = {
 			scaled_consciousness = { ideology = radical factor = 2 }
 			scaled_militancy = { ideology = radical factor = 2 }
 		}
-		#POR = { country_event = { id = 46872872 days = 10 } }
+		POR = { country_event = { id = 46872872 days = 10 } }
+		ai_chance = { factor = 2 }
 	}
 }
 
+#Event that Portugal recieves if Spain chose only reforms
 country_event = {
 	id = 46872871
 	title = "The Spanish Constitution"
@@ -1265,7 +1278,7 @@ country_event = {
 	is_triggered_only = yes
 
 	option = {
-		name = "We have to submit to their demmands"
+		name = "We have to submit to their demmands" #AI will usually agree in this case
 		prestige = -15
 		random_owned = {
 			limit = { owner = { NOT = { vote_franschise = universal_weighted_voting vote_franschise = universal_voting } } }
@@ -1288,17 +1301,17 @@ country_event = {
 			owner = { political_reform = state_equal_weight }
 		}
 		government = hms_government
-		relation = { who = FROM value = 50 }
+		SPC = { country_event = { id = 46872873 days = 10 } }
 		ai_chance = { factor = 8 }
 	}
 
 	option = {
-		name = "We refuse"
-		prestige = 10
+		name = "We refuse" #Possibly war
+		prestige = 15
 		SPC = {
 			diplomatic_influence = { who = POR value = -400 }
 			relation = { who = POR value = -200 }
-			#country_event = { id = 46872873 days = 10 }
+			country_event = { id = 46872874 days = 10 }
 		}
 		leave_alliance = SPC
 		random_owned = {
@@ -1309,16 +1322,240 @@ country_event = {
 	}
 }
 
+#The Event Portugal recieves if Spain chose the Iberian option
 country_event = {
 	id = 46872872
-	title = "The Proposal for a Union"
+	title = "The Iberian Proposal"
 	desc = "PORUNIONPROPOSAL"
 	picture = ""
 	is_triggered_only = yes
 
 	option = {
-		name = "There's no other way"
+		name = "Sadly, they might be right" #The option the player want but the AI will never pick
 		prestige = -15
+		SPC = { country_event = { id = 46872873 days = 10 } }
+		ai_chance = { factor = 0 }
+	}
+
+	option = {
+		name = "Great Britain will save us from this madness" #Asking UK for help
+		SPC = {
+			diplomatic_influence = { who = POR value = -400 }
+			relation = { who = POR value = -200 }
+			country_event = { id = 46872874 days = 10 }
+		}
+		leave_alliance = SPC
+		random_owned = {
+			limit = { owner = { vassal_of = SPC } }
+			SPC = { release_vassal = POR }
+		}
+		random_country = {
+			limit = { owns = 300 primary_culture = british }
+			country_event = { id = 46872875 days = 5 }
+		}
+		ai_chance = {
+			factor = 74
+			modifier = {
+				factor = 0
+				300 = { owner = { OR = { is_greater_power = no NOT = { primary_culture = british } } } }
+			}
+		}
+	}
+
+	option = {
+		name = "France could help us in times like this" #Asking France for help
+		SPC = {
+			diplomatic_influence = { who = POR value = -400 }
+			relation = { who = POR value = -200 }
+			country_event = { id = 46872874 days = 10 }
+		}
+		leave_alliance = SPC
+		random_owned = {
+			limit = { owner = { vassal_of = SPC } }
+			SPC = { release_vassal = POR }
+		}
+		random_country = {
+			limit = { owns = 425 primary_culture = french is_greater_power = yes }
+			country_event = { id = 46872875 days = 5 }
+		}
+		ai_chance = {
+			factor = 24
+			modifier = {
+				factor = 0
+				425 = { owner = { OR = { is_greater_power = no NOT = { primary_culture = french } } } }
+			}
+		}
+	}
+
+	option = {
+		name = "We will stand against them on our own" #Alone, basically a failsave
+		prestige = 15
+		SPC = {
+			diplomatic_influence = { who = POR value = -400 }
+			relation = { who = POR value = -200 }
+			country_event = { id = 46872874 days = 10 }
+		}
+		leave_alliance = SPC
+		random_owned = {
+			limit = { owner = { vassal_of = SPC } }
+			SPC = { release_vassal = POR }
+		}
+		ai_chance = { factor = 2 }
+	}
+}
+
+#Event for both choices if Portugal accepts
+country_event = {
+	id = 46872873
+	title = "Portugal Submits"
+	desc = "PORSUBMITS"
+	picture = ""
+	is_triggered_only = yes
+
+	option = {
+		name = "We are the hegemons of Iberia" #Yay you win
+		relation = { who = POR value = 50 }
+		prestige = 20
+		random_owned = {
+			limit = { owner = { has_global_flag = iberian_crisis } }
+			clr_global_flag = iberian_crisis
+			owner = {
+				POR = {
+					all_core = { add_core = IBR }
+					annex_to = SPC
+				}
+				set_country_flag = carlist_ibr
+			#CHANGING TO IBERIA, ACCEPTED CULTURES AND REFORMS
+				change_tag = IBR
+				IBR = {
+					add_accepted_culture = portuguese
+					add_accepted_culture = catalan
+					add_accepted_culture = basque
+					add_accepted_culture = galician
+					random_owned = {
+						limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+						owner = { country_event = 8365936 }
+					}
+					clr_country_flag = stay_regionalist
+					clr_country_flag = stay_confederalist
+					set_country_flag = stay_federalist
+					political_reform = federalism
+				}
+			}
+		}
+	}
+}
+
+#If Portugal Refuses
+country_event = {
+	id = 46872874
+	title = "Portugal Refuses"
+	desc = "PORREFUSES"
+	picture = ""
+	is_triggered_only = yes
+
+	option = {
+		name = "They dare to test our strenght" #WAR
+		set_global_flag = iberian_crisis_war
+		POR = { clr_country_flag = col}
+		random_owned = {
+			limit = { owner = { NOT = { has_global_flag = iberian_crisis } } } #If SPC chose to only push for reform
+			owner = {
+				war = {
+					target = POR
+					attacker_goal = { casus_belli = scripted_war_small }
+					defender_goal = { casus_belli = humiliate_no_infamy }
+				}
+			}
+		}
+		random_owned = {
+			limit = { owner = { has_global_flag = iberian_crisis } } #The real iberian crisis war
+			owner = {
+				war = {
+					target = POR
+					attacker_goal = { casus_belli = make_puppet_no_add_wargoal }
+					defender_goal = { casus_belli = humiliate_no_infamy }
+					call_ally = yes
+				}
+			}
+		}
+		ai_chance = { factor = 19 }
+	}
+
+	option = {
+		name = "At Least we tried" #Nothing
+		prestige = -20
+		relation = { who = POR value = 25 }
+		ai_chance = { factor = 1 }
+	}
+}
+
+#The Country Portugal calls for help recieves this event
+country_event = {
+	id = 46872875
+	title = "The Iberian Crisis"
+	desc = "IBERIANCRISIS"
+	picture = ""
+	is_triggered_only = yes
+
+	option = {
+		name = "We must aid the Portuguese on this" #Supports Portugal in the war
+		set_country_flag = portuguese_protector
+		relation = { who = POR value = 100 }
+		diplomatic_influence = { who = POR value = 200 }
+		create_alliance = POR
+		ai_chance = { factor = 1 }
+	}
+
+	option = {
+		name = "Portugal is a backwards state. Spain is right" #Leaves Portugal Alone
+		relation = { who = POR value = -50 }
+		relation = { who = SPC value = 50 }
+		ai_chance = { factor = 0 }
+	}
+}
+
+#---Post war events
+
+#For Spain if they chose only reforms
+country_event = {
+	id = 46872876
+	title = "The Liberalization of the Miguelist Regime"
+	desc = "IBRCRISISSPCVICTORY1"
+	picture = ""
+	fire_only_once = yes
+
+	trigger = {
+		tag = SPC
+		NOT = { has_global_flag = iberian_crisis }
+		has_global_flag = iberian_crisis_war
+		POR = { has_country_flag = lost_the_war }
+		NOT = { war_with = POR }
+	}
+
+	mean_time_to_happen = { days = 1 }
+
+	option = {
+		name = "We can finally coexist in peace"
+		clr_global_flag = iberian_crisis_war
+		prestige = 15
+		diplomatic_influence = { who = POR value = 600 }
+		relation = { who = POR value = 200 }
+		POR = { country_event = 46872877 }
+	}
+}
+
+#Portugal loss event, basically reforms again
+country_event = {
+	id = 46872877
+	title = "The End of the Absolute Regime"
+	desc = "IBRCRISISPORLOSES"
+	picture = ""
+	is_triggered_only = yes
+
+	option = {
+		name = "A Humiliating defeat"
+		prestige = -30
 		random_owned = {
 			limit = { owner = { NOT = { vote_franschise = universal_weighted_voting vote_franschise = universal_voting } } }
 			owner = { political_reform = universal_voting }
@@ -1340,22 +1577,102 @@ country_event = {
 			owner = { political_reform = state_equal_weight }
 		}
 		government = hms_government
-		relation = { who = FROM value = 50 }
-		ai_chance = { factor = 80 }
+	}
+}
+
+#Portugal win event for both war cases
+country_event = {
+	id = 46872878
+	title = "Triumph Against the Spanish Dominance"
+	desc = "IBRCRISISPORWINS"
+	picture = ""
+	fire_only_once = yes
+
+	trigger = {
+		tag = POR
+		has_global_flag = iberian_crisis_war
+		NOT = { has_country_flag = lost_the_war }
+		NOT = { is_vassal = yes }
+		NOT = { war_with = SPC }
+	}
+
+	mean_time_to_happen = { days = 1 }
+
+	option = {
+		name = "Time after time, we have to reminds them this lesson"
+		clr_global_flag = iberian_crisis
+		clr_global_flag = iberian_crisis_war
+		prestige = 15
+		random_country = {
+			limit = { has_country_flag = portuguese_protector }
+			prestige = 15
+		}
+		SPA = { country_event = 46872879 }
+	}
+}
+
+#Loss event for Spain
+country_event = {
+	id = 46872879
+	title = "The Spanish Lion Defeated"
+	desc = "IBRCRISISSPCLOSES"
+	picture = ""
+	is_triggered_only = yes
+
+	option = {
+		name = "Maybe we aren't a great power after all"
+		any_pop = {
+			limit = { location = { continent = europe } }
+			scaled_consciousness = { ideology = liberal factor = 4 }
+			scaled_militancy = { ideology = liberal factor = 4 }
+			scaled_consciousness = { ideology = radical factor = 4 }
+			scaled_militancy = { ideology = radical factor = 4 }
+		}
+		prestige = -30
+	}
+}
+
+#Victory event for Spain if they chose to go for Iberia, forming it
+country_event = {
+	id = 46872880
+	title = "The Iberian Union, Under a new Face"
+	desc = "IBRCRISISSPCVICTORY2"
+	picture = ""
+	fire_only_once = yes
+
+	trigger = {
+		tag = SPC
+		has_global_flag = iberian_crisis
+		has_global_flag = iberian_crisis_war
+		POR = { vassal_of = THIS }
+		NOT = { war_with = POR }
 	}
 
 	option = {
-		name = "The Spanish King is going mad"
-		prestige = 10
-		SPC = {
-			diplomatic_influence = { who = POR value = -400 }
-			relation = { who = POR value = -200 }
-			#country_event = { id = 46872874 days = 10 }
+		name = "The Glory of the Past has returned to us"
+		clr_global_flag = iberian_crisis
+		clr_country_flag = iberian_crisis_war
+		prestige = 30
+		POR = {
+			all_core = { add_core = IBR }
+			annex_to = SPC
 		}
-		leave_alliance = SPC
-		random_owned = {
-			limit = { owner = { vassal_of = SPC } }
-			SPC = { release_vassal = POR }
+		set_country_flag = carlist_ibr
+	#CHANGING TO IBERIA, ACCEPTED CULTURES AND REFORMS
+		change_tag = IBR
+		IBR = {
+			add_accepted_culture = portuguese
+			add_accepted_culture = catalan
+			add_accepted_culture = basque
+			add_accepted_culture = galician
+			random_owned = {
+				limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+				owner = { country_event = 8365936 }
+			}
+			clr_country_flag = stay_regionalist
+			clr_country_flag = stay_confederalist
+			set_country_flag = stay_federalist
+			political_reform = federalism
 		}
 	}
 }
