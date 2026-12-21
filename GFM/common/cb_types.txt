@@ -153,6 +153,7 @@ cut_down_to_size_boxer
 cut_down_to_size_taiping
 cb_sykes_picot
 cut_down_to_size_ottoman
+crimean_war_cb
 abolish_sound_dues_cb
 humiliate
 place_in_the_sun
@@ -10590,6 +10591,49 @@ cut_down_to_size_ottoman = {
     }
 }
 
+# Crimean War CB
+crimean_war_cb = {
+    sprite_index = 8
+    is_triggered_only = yes
+    months = 12
+
+    badboy_factor = 0
+    prestige_factor = 1
+    peace_cost_factor = 20
+    penalty_factor = 0
+    constructing_cb = no
+    crisis = no
+
+    break_truce_prestige_factor = 0
+    break_truce_infamy_factor = 0
+    break_truce_militancy_factor = 0
+    truce_months = 48
+
+    good_relation_prestige_factor = 1
+    good_relation_infamy_factor = 1
+    good_relation_militancy_factor = 1
+
+    po_reparations = yes
+
+    war_name = CRIMEAN_WAR_NAME
+
+    can_use = {
+    }
+
+    on_add = {
+        move_issue_percentage = {
+            from = jingoism
+            to = pro_military
+            value = 0.25
+        }
+    }
+
+    on_po_accepted = {
+        THIS = { set_country_flag = crimean_surrender }
+		add_country_modifier = { name = recently_lost_war duration = 1825 }
+    }
+}
+
 make_puppet_no_infamy = {
     sprite_index = 18
     is_triggered_only = yes
@@ -15772,12 +15816,165 @@ liberate_puppet_no_infamy = {
     po_transfer_provinces = yes
 
     can_use = {
-	}
+        THIS = { is_greater_power = yes }
+        number_of_states = 2
+        OR = {
+            NOT = { relation = { who = THIS value = 0 } }
+            THIS = { government = fascist_dictatorship }
+            THIS = { government = proletarian_dictatorship }
+            war_with = THIS
+            FROM = { involved_in_crisis = yes }
+            THIS = { ai = no }
+        }
+        OR = {
+            THIS = { NOT = { has_country_modifier = no_more_war } }
+            FROM = { involved_in_crisis = yes }
+            war_with = THIS
+        }
+        OR = {
+            NOT = { has_country_flag = dismantle_declared }
+            THIS = { NOT = { has_country_flag = in_great_war } }
+            FROM = { involved_in_crisis = yes }
+            THIS = { ai = no }
+        }
+        OR = {
+            THIS = {
+                total_amount_of_divisions = 1
+            }
+            war_with = THIS
+        }
+        NOT = {
+            is_our_vassal = THIS
+            has_country_modifier = neutrality
+			has_country_modifier = neutrality_modifier
+        }
+        THIS = { NOT = { has_country_modifier = neutrality_modifier has_country_modifier = neutrality } }
+		ai = yes
+    }
 
     allowed_countries = {
-	}
+        FROM = { exists = no }
+        OR = {
+            is_releasable_vassal = FROM
+            FROM = { involved_in_crisis = yes }
+        }
+        OR = {
+            AND = {
+                THIS = { ai = no }
+                any_owned_province = { is_core = FROM }
+            }
+            AND = {
+                FROM = { involved_in_crisis = yes }
+                any_owned_province = { is_core = FROM }
+            }
+            AND = {
+                THIS = { civilized = no }
+                any_owned_province = {
+                    is_core = FROM
+                    OR = {
+						any_owned_province = {
+							any_neighbor_province = {
+								owner = { tag = THIS }
+							}
+						}
+                        controlled_by = THIS
+                    }
+                }
+            }
+            AND = {
+                THIS = { civilized = yes }
+				OR = {
+					AND = {
+						FROM = { NOT = { is_culture_group = THIS } }
+						any_owned_province = {
+							is_core = FROM
+							any_neighbor_province = {
+								owner = {
+									OR = {
+										in_sphere = THIS
+										alliance_with = THIS
+										tag = THIS
+									}
+								}
+							}
+							controlled_by = THIS
+						}
+					}
+					AND = {
+						THIS = { capital_scope = { continent = europe } }
+						any_owned_province = {
+							continent = europe
+							is_core = FROM
+						}
+					}
+					AND = {
+						THIS = { capital_scope = { continent = north_america } }
+						any_owned_province = {
+							OR = {
+								continent = north_america
+								continent = south_america
+							}
+							is_core = FROM
+						}
+					}
+					AND = {
+						THIS = { capital_scope = { continent = south_america } }
+						any_owned_province = {
+							OR = {
+								continent = north_america
+								continent = south_america
+							}
+							is_core = FROM
+						}
+					}
+					AND = {
+						THIS = { capital_scope = { continent = asia } }
+						any_owned_province = {
+							continent = asia
+							is_core = FROM
+						}
+					}
+					AND = {
+						FROM = { is_culture_group = THIS }
+						any_owned_province = { is_core = FROM }
+					}
+				}
+			}
+        }
+        FROM = {
+            OR = {
+                is_cultural_union = no
+                involved_in_crisis = yes
+            }
+        }
+        OR = {
+            FROM = { involved_in_crisis = yes }
+            FROM = { civilized = yes }
+            THIS = { civilized = no }
+        }
+        NOT = {
+            tag = FROM
+            FROM = { tag = THIS }
+            FROM = { tag = MTC }
+            this_culture_union = FROM
+            AND = {
+                FROM = { tag = ETH }
+                NOT = { exists = ETH }
+            }
+            AND = {
+                FROM = { tag = BOL }
+                exists = PBC
+            }
+        }
+    }
 
+    # THIS - us
+    # FROM - country scope is possible match?
+    # war target country of goal's state
     allowed_states = {
+        any_owned_province = {
+            is_core = FROM
+        }
     }
 
     war_name = LIBERATE_PUPPET_NO_INFAMY_WAR_NAME
