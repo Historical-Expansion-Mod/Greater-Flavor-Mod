@@ -215,10 +215,7 @@ political_decisions = {
     abolish_los_fueros = {
 		picture = fueros
         potential = {
-            OR = {
-                tag = SPA
-                tag = IBR
-            }
+            tag = SPA
             OR = {
                 has_country_flag = monarchy_government
                 government = presidential_dictatorship
@@ -260,8 +257,10 @@ political_decisions = {
                     factor = -1
                 }
             }
-            political_reform = unitary
-            GLC = { all_core = { remove_core = GLC } }
+            random_owned = {
+                limit = { owner = { centralization = regionalism } }
+                owner = { clr_country_flag = stay_confederalist political_reform = unitary }
+            }
         }
         ai_will_do = { factor = 1 }
     }
@@ -431,30 +430,21 @@ political_decisions = {
         picture = create_iberia
         potential = {
             tag = IBR
-            OR = {
-                POR = { exists = yes }
-                NOT = {
-                    any_owned_province = { is_core = POR }
-                }
-            }
+            primary_culture = spanish
+            521 = { AND = { NOT = { owned_by = THIS owner = { vassal_of = THIS } } } }
         }
 
         allow = {
             owns = 487
-            OR = {
-                POR = { exists = yes }
-                NOT = {
-                    any_owned_province = { is_core = POR }
-                }
-            }
+            521 = { AND = { NOT = { owned_by = THIS owner = { vassal_of = THIS } } } }
             war = no
         }
 
         effect = {
             capital = 487
             prestige = 5
-            primary_culture = spanish
             remove_accepted_culture = portuguese
+            country_event = 8365937
             all_core = { remove_core = IBR }
             change_tag = SPA
 			clr_global_flag = carlist_flag
@@ -470,25 +460,19 @@ political_decisions = {
         picture = create_iberia
         potential = {
             tag = IBR
-            OR = {
-                SPA = { exists = yes }
-                SPC = { exists = yes }
-			}
-            NOT = {
-                any_owned_province = { is_core = SPA }
-                any_owned_province = { is_core = SPC }
-            }
+            primary_culture = portuguese
+            487 = { AND = { NOT = { owned_by = THIS owner = { vassal_of = THIS } } } }
         }
 
         allow = {
             owns = 521
+            487 = { AND = { NOT = { owned_by = THIS owner = { vassal_of = THIS } } } }
             war = no
         }
 
         effect = {
             capital = 521
             prestige = 5
-            primary_culture = portuguese
             remove_accepted_culture = spanish
             remove_accepted_culture = catalan
             remove_accepted_culture = basque
@@ -621,4 +605,236 @@ political_decisions = {
 		}
 	}
 
+    #Treaty of Fusion, fast route to forming Fernandine Iberia
+    treaty_of_fusion = {
+        picture = create_iberia
+        potential = {
+            tag = SPA
+            has_global_flag = king_fernando_rules
+            POR = { exists = yes in_sphere = THIS }
+            NOT = { has_country_flag = treaty_of_fusion has_country_flag = non_tof_ibr }
+            capital_scope = { continent = europe }
+        }
+
+        allow = {
+            is_greater_power = yes
+            revolution_n_counterrevolution = 1
+            centralization = federalism
+            POR = { in_sphere = THIS }
+            relation = { who = POR value = 50 }
+            NOT = { has_country_modifier = national_instability }
+        }
+
+        effect = {
+            set_country_flag = treaty_of_fusion
+            badboy = 5
+            POR = { country_event = { id = 46872849 days = 10 } }
+        }
+
+        ai_will_do = { factor = 1 modifier = { factor = 0 badboy = 0.7 } }
+    }
+
+    #Turn the Iberian Confederation into a Full Federation.
+    integralist_constitution = {
+        picture = "spa_constitution_1869"
+        potential = {
+            tag = IBR
+            has_country_flag = harsh_tof
+            has_country_modifier = conf_iberia
+            owns = 486
+        }
+
+        allow = {
+            OR = {
+                AND = {
+                    year = 1890
+                    OR = {
+                        upper_house = { ideology = liberal value = 0.40 }
+                        upper_house = { ideology = radical value = 0.40 }
+                    }
+                }
+                AND = {
+                    year = 1900
+                    OR = {
+                        upper_house = { ideology = liberal value = 0.30 }
+                        upper_house = { ideology = radical value = 0.30 }
+                    }
+                }
+                AND = {
+                    year = 1910
+                    OR = {
+                        upper_house = { ideology = liberal value = 0.20 }
+                        upper_house = { ideology = radical value = 0.20 }
+                    }
+                }
+            }
+            487 = { OR = { owned_by = THIS owner = { vassal_of = THIS } } }
+            474 = { OR = { owned_by = THIS owner = { vassal_of = THIS } } }
+            521 = { OR = { owned_by = THIS owner = { vassal_of = THIS } } }
+            493 = { OR = { owned_by = THIS owner = { vassal_of = THIS } } }
+            498 = { OR = { owned_by = THIS owner = { vassal_of = THIS } } }
+        }
+
+        effect = {
+            clr_country_flag = harsh_tof
+            any_country = {
+                limit = { OR = { tag = POR tag = GLC tag = BSQ tag = CAT } vassal_of = THIS }
+                annex_to = IBR
+            }
+            any_owned = {
+                limit = { OR = { is_core = POR is_core = GLC is_core = BSQ is_core = CAT } }
+                add_core = IBR
+                add_province_modifier = { name = federal_autonomy duration = -1 }
+                any_pop = { militancy = 2 consciousness = 2 }
+            }
+            capital = 486
+            486 = { add_province_modifier = { name = recently_built_city duration = 730 } life_rating = 2 }
+            political_reform = federalism
+            clr_country_flag = stay_confederalist
+            set_country_flag = stay_federalist
+        }
+
+        ai_will_do = { factor = 1 }
+    }
+
+    #Treaty of Union for Iberia, completes the slow Iberia integration path
+    treaty_of_union_ibr = {
+        picture = iberian_hegemony
+        potential = {
+            tag = SPA
+            has_country_flag = non_tof_ibr
+            POR = { vassal_of = THIS }
+            capital_scope = { continent = europe }
+        }
+
+        allow = {
+            mass_politics = 1
+            owns = 487
+            relation = { who = POR value = 100 }
+            is_sphere_leader_of = POR
+            centralization = federalism
+            OR = {
+                upper_house = { ideology = liberal value = 0.20 }
+                upper_house = { ideology = radical value = 0.20 }
+            }
+        }
+
+        effect = {
+            prestige = 10
+            inherit = POR
+            political_reform = federalism
+            clr_country_flag = stay_regionalist
+            set_country_flag = stay_federalist
+            POR = { all_core = { add_core = IBR } }
+            change_tag = IBR
+            add_accepted_culture = portuguese
+            add_accepted_culture = catalan
+            add_accepted_culture = basque
+            add_accepted_culture = galician
+            random_owned = {
+                limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+                owner = { country_event = 8365936 }
+            }
+            capital = 486
+            486 = { add_province_modifier = { name = recently_built_city duration = 730 } life_rating = 2 }
+        }
+
+        ai_will_do = { factor = 1 }
+    }
+
+    #Decision to accept if Iberia doesn't have it accepted
+    accept_portuguese_ibr = {
+        picture = "accept_portuguese_ibr"
+        potential = {
+            tag = IBR
+            NOT = { primary_culture = portuguese accepted_culture = portuguese }
+            518 = { owned_by = THIS is_core = THIS }
+            521 = { owned_by = THIS is_core = THIS }
+            525 = { owned_by = THIS is_core = THIS }
+        }
+
+        allow = {
+            518 = { AND = { NOT = { has_province_modifier = nationalist_agitation average_militancy = 4 } } }
+            521 = { AND = { NOT = { has_province_modifier = nationalist_agitation average_militancy = 4 } } }
+            525 = { AND = { NOT = { has_province_modifier = nationalist_agitation average_militancy = 4 } } }
+            citizenship_policy = full_citizenship
+            citizens_rights = all_voting_pops
+        }
+
+        effect = {
+            prestige = -30
+            add_accepted_culture = portuguese
+            random_owned = {
+                limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+                owner = { country_event = 8365936 }
+            }
+            any_pop = {
+                limit = { is_culture = portuguese }
+                militancy = -2 consciousness = -2
+            }
+        }
+    }
+
+    spa_accept_minorities = {
+        picture = spanish_republic
+        potential = {
+            tag = SPA
+			NOT = { accepted_culture = catalan }
+        }
+
+        allow = {
+			OR = {
+				government = radical_republic
+				government = democracy
+				government = proletarian_dictatorship
+				AND = {
+					government = hms_government
+					political_parties = secret_ballots
+					upper_house_composition = population_equal_weight
+					trade_unions = all_trade_unions
+					vote_franschise = universal_voting
+					voting_system = proportional_representation
+					public_meetings = yes_meeting
+					slavery = no_slavery
+					press_rights = free_press
+				}
+			}
+			OR = {
+				AND = { ruling_party_ideology = liberal year = 1865 }
+                ruling_party_ideology = radical
+				ruling_party_ideology = socialist
+				ruling_party_ideology = communist
+			}
+			citizens_rights = all_voting_pops
+			NOT = { war_exhaustion = 1 }
+			war = no
+        }
+
+        effect = {
+			clr_country_flag = stay_regionalist
+			set_country_flag = stay_federalist
+			political_reform = federalism
+			add_accepted_culture = catalan
+			add_accepted_culture = basque
+			add_accepted_culture = galician
+			any_pop = {
+				limit = {
+					is_accepted_culture = yes
+					location = { is_core = SPA }
+				}
+				militancy = -6
+				consciousness = -8
+			}
+			any_pop = {
+				limit = {
+					is_primary_culture = yes
+				}
+				consciousness = 4
+			}
+            random_owned = {
+                limit = { owner = { CLN = { has_country_flag = global_mc_setup_complete } } }
+                owner = { country_event = 8365936 }
+            }
+        }
+    }
 }
