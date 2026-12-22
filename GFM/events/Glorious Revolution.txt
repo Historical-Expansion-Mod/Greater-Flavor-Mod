@@ -10,7 +10,7 @@ country_event = {
 		year = 1866
         NOT = { year = 1870 }
 		tag = SPA
-		owns = 498
+		owns = 487
 		month = 5
 		has_country_flag = monarchy_government
 	}
@@ -81,7 +81,7 @@ country_event = {
             scaled_militancy = { ideology = reactionary factor = -5 }
             scaled_consciousness = { ideology = reactionary factor = -5 }
 		}
-        ai_chance = { factor = 8 modifier = { factor = 99 in_sphere = POR } }
+        ai_chance = { factor = 8 }
     }
     
     option = {
@@ -94,7 +94,7 @@ country_event = {
 			scaled_militancy = { factor = 4 ideology = liberal }
 			scaled_militancy = { factor = 6 ideology = radical }
 		}
-        ai_chance = { factor = 2 }
+        ai_chance = { factor = 2 modifier = { factor = 0 in_sphere = POR } }
     }
 }
 
@@ -636,7 +636,7 @@ country_event = {
 #Candidacy of Fernando de Coburgo (father of the Portuguse king)
 country_event = {
     id = 46872845
-    title = "The Progressive's Candidate"
+    title = "The Progressive Candidate"
     desc = "PROGRESSIVECANDIDATE"
     picture = "spa_progressive_candidate"
     fire_only_once = yes
@@ -644,12 +644,13 @@ country_event = {
     trigger = {
         tag = SPA
 		has_country_flag = spa_1869_constitution
+        NOT = { has_country_flag = spanish_monarch_chosen}
 		year = 1869
 		month = 5
 		government = prov_gov_liberal
         has_global_flag = por_liberal_victory
-        POR = { NOT = { any_owned_province = { is_core = SPA } } }
         POR = { exists = yes OR = { government = prussian_constitutionalism government = semi_constitutional_empire government = hms_government government = constitutional_empire } }
+        OR = { vassal_of = POR POR = { NOT = { any_owned_province = { is_core = SPA } } } }
     }
 
     mean_time_to_happen = { days = 1 }
@@ -710,6 +711,7 @@ country_event = {
     }
 }
 
+#Fernando Accepts
 country_event = {
     id = 46872847
     title = "Fernando VIII of Spain"
@@ -723,6 +725,7 @@ country_event = {
         badboy = 5
         prestige = 10
         ruling_party_ideology = liberal
+        government = hms_government
         add_country_modifier = { name = national_instability duration = 1460 }
         relation = {  who = POR value = 200 }
         create_alliance = POR
@@ -1106,9 +1109,12 @@ country_event = {
 
     trigger = {
         tag = SPA
-        SPC = { exists = no }
         has_global_flag = spain_glorious_revolution
+        NOT = { has_global_flag = por_war_for_spa }
+        is_vassal = no
+        SPC = { exists = no }
         year = 1872
+        NOT = { year = 1876 }
         month = 9
         any_owned_province = { OR = { region = SPA_492 AND = { region = SPA_498 NOT = { OR = { province_id = 498 province_id = 501 } } } } }
     }
@@ -1859,7 +1865,7 @@ country_event = {
         relation = { who = POR value = -200 }
         diplomatic_influence = { who = POR value = -600 }
         POR = { diplomatic_influence = { who = SPA value = -600 } }
-        POR = { country_event = { id = 46872860 days = 5 } }
+        POR = { country_event = { id = 46872860 days = 5 } } #Check down below
 		ai_chance = { factor = 1 }
     }
 
@@ -1903,14 +1909,14 @@ country_event = {
         tag = SPA
         has_country_flag = first_spanish_republic
 		year = 1873
-		government = radical_republic
+		OR = { government = radical_republic government = presidential_dictatorship has_global_flag = king_fernando_rules }
 		month = 7
     }
 
     mean_time_to_happen = { days = 1 }
 
     option = {
-		name = "This does not bode well for the future of the republic."
+		name = "This does not bode well for the future of the revolution."
 		any_owned = {
 			limit = {
 				is_core = CAT
@@ -1938,7 +1944,7 @@ country_event = {
         tag = SPA
         has_country_flag = first_spanish_republic
 		year = 1873
-		OR = { government = radical_republic has_global_flag = king_fernando_rules }
+		OR = { government = radical_republic government = presidential_dictatorship has_global_flag = king_fernando_rules }
 		month = 7
 	}
 
@@ -1969,14 +1975,14 @@ country_event = {
         tag = SPA
         has_country_flag = first_spanish_republic
 		year = 1873
-		government = radical_republic
+		OR = { government = radical_republic government = presidential_dictatorship has_global_flag = king_fernando_rules }
 		month = 7
     }
 
     mean_time_to_happen = { days = 1 }
 
     option = {
-        name = "The republic is tearing itself apart..."
+        name = "Spain is tearing itself apart..."
 		any_owned = {
 			limit = {
 				OR = {
@@ -2212,7 +2218,8 @@ country_event = {
 
 #------TREATY OF FUSION EVENTS (Spanish Fernandine Iberia Events)------
 
-#Portugal gets notified of the treaty
+
+#Initial event triggered by a Spanish decision. Portugal gets notified of the treaty
 country_event = {
     id = 46872849
     title = "The Treaty of Fusion"
@@ -2248,7 +2255,7 @@ country_event = {
     is_triggered_only = yes
 
     option = {
-        name = "A hard pill to swallow, but necessary to do" #Accept the offer (leads to CONFEDERATIONAL IBERIA)
+        name = "A hard pill to swallow, but it has to be done" #Accept the offer (leads to CONFEDERATIONAL IBERIA)
         set_country_flag = harsh_tof
         prestige = -20
         any_pop = {
@@ -2526,7 +2533,7 @@ country_event = {
         clr_global_flag = king_fernando_rules
 
         #IF THE HARSH TREATY WAS SIGNED
-        any_land_province = { limit = { region = spa_474 } add_core = GLC } #IN CASE GALICIAN CORES GOT PREVIOUSLY REMOVED
+        any_land_province = { limit = { region = SPA_474 } add_core = GLC } #IN CASE GALICIAN CORES GOT PREVIOUSLY REMOVED
         random_owned = { #SPAWNING CATALONIA
             limit = { owner = { has_country_flag = harsh_tof } CAT = { exists = no } is_core = CAT }
             owner = {
@@ -2541,7 +2548,7 @@ country_event = {
                 }
                 diplomatic_influence = { who = CAT value = 600 }
             }
-            CAT = { all_core = { remove_core = THIS } add_country_modifier = { name = gov_concession duration = -1 } }
+            CAT = { all_core = { remove_core = THIS } add_country_modifier = { name = gov_concession duration = -1 } government = colonial_company_4 }
         }
         random_owned = { #SPAWNING GALICIA
             limit = { owner = { has_country_flag = harsh_tof } GLC = { exists = no } is_core = GLC }
@@ -2557,7 +2564,7 @@ country_event = {
                 }
                 diplomatic_influence = { who = GLC value = 600 }
             }
-            GLC = { all_core = { remove_core = THIS } add_country_modifier = { name = gov_concession duration = -1 } }
+            GLC = { all_core = { remove_core = THIS } add_country_modifier = { name = gov_concession duration = -1 } government = colonial_company_4 }
         }
         random_owned = { #SPAWNING THE BASQUE COUNTRY
             limit = { owner = { has_country_flag = harsh_tof } BSQ = { exists = no } is_core = BSQ }
@@ -2573,17 +2580,23 @@ country_event = {
                 }
                 diplomatic_influence = { who = BSQ value = 600 }
             }
-            BSQ = { all_core = { remove_core = THIS } add_country_modifier = { name = gov_concession duration = -1 } }
+            BSQ = { all_core = { remove_core = THIS } add_country_modifier = { name = gov_concession duration = -1 } government = colonial_company_4 }
         }
         random_owned = {
             limit = { owner = { has_country_flag = harsh_tof } }
             #Seccesion of Portuguese colonies
             POR = {
                 any_owned = {
-                    limit = { NOT = { is_core = POR } }
+                    limit = { OR = { NOT = { is_core = POR } } }
                     secede_province = THIS
                 }
+                any_owned = {
+                    limit = { is_core = POR NOT = { continent = europe } }
+                    secede_province = THIS
+                    add_core = IBR
+                }
                 add_country_modifier = { name = gov_concession duration = -1 }
+                government = colonial_company_4
             }
             #PUPPETING PORTUGAL AND SETTING CONFEDERATIONALISM
             owner = {
@@ -2627,7 +2640,7 @@ country_event = {
     }
 }
 
-#Death of Fernando if the Treaty of Fusion is not pushed for in the first place
+#Death of Fernando if the Treaty of Fusion is not pushed for in the first place. Turns POR into a vassal for the slow union.
 country_event = {
     id = 46872859
     title = "The Death of Fernando VIII"
@@ -2637,14 +2650,14 @@ country_event = {
 
     trigger = {
         tag = SPA
-        year = 1885
+        year = 1886
         has_global_flag = king_fernando_rules
         NOT = { has_country_flag = treaty_of_fusion }
         war = no
         POR = { exists = yes NOT = { has_country_flag = portuguese_union } }
     }
 
-    mean_time_to_happen = { months = 1 }
+    mean_time_to_happen = { days = 1 }
 
     option = {
         name = "The Iberian project is going smoothly"
@@ -2653,7 +2666,7 @@ country_event = {
         relation = { who = POR value = -50 }
         diplomatic_influence = { who = POR value = 300 }
         create_vassal = POR
-        POR = { any_pop = { limit = { is_primary_culture = yes } militancy = 3 consciousness = 3 } }
+        POR = { any_pop = { limit = { is_primary_culture = yes } militancy = 3 consciousness = 3 } set_country_flag = colony_exemption }
     }
 }
 
@@ -2878,6 +2891,7 @@ country_event = {
         BSQ = { vassal_of = THIS }
         has_country_flag = castile_secured
         SPA = { vassal_of = THIS }
+        owns = 523
     }
     
     mean_time_to_happen = { months = 2 }
@@ -2926,6 +2940,8 @@ country_event = {
         political_reform = federalism
         clr_country_flag = stay_regionalist
 		set_country_flag = stay_federalist
+        capital = 523
+        523 = { change_province_name = "Santarém" add_province_modifier = { name = recently_built_city duration = 730 } life_rating = 2 }
     }
 }
 
@@ -2999,6 +3015,7 @@ country_event = {
 }
 
 #---Securing Events---
+
 country_event = {
     id = 46872866
     title = "Encouraging a Galician administration"
@@ -3028,6 +3045,7 @@ country_event = {
     }
 }
 
+#Securing Catalonia
 country_event = {
     id = 46872867
     title = "The Catalan Syndicates"
@@ -3056,6 +3074,7 @@ country_event = {
     }
 }
 
+#Securing the Basque Country
 country_event = {
     id = 46872868
     title = "Purging Carlist Militias"
@@ -3086,7 +3105,7 @@ country_event = {
 
 country_event = {
     id = 46872869
-    title = "Dealing with the Aftermath"
+    title = "The Aftermath of the Intervencion"
     desc = "SECURESPA"
     picture = 1869_spain_madrid
     fire_only_once = yes
