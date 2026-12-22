@@ -16,25 +16,26 @@ country_event = {
 	fire_only_once = yes
 
 	trigger = {
+		OR = { has_global_flag = eighteenthirty_startdate year = 1837 }
 		has_global_flag = por_liberal_victory
 		tag = SPC
 		NOT = { exists = SPA }
 		exists = POR
-		government = absolute_monarchy
+		OR = { government = absolute_monarchy government = prussian_constitutionalism }
 		is_vassal = no
 		POR = { is_vassal = no war = no }
-		NOT = { year = 1840 } #Portuguese civil war last too long
+		NOT = { year = 1840 }
 	}
 
 	mean_time_to_happen = { days = 1 }
 
 	option = {
 		name = "EVTOPTA00007"
-		set_country_flag = portuguese_intervention
-		badboy = 5
+		set_global_flag = portuguese_intervention
+		badboy = 7
 		war = {
 			target = POR
-			attacker_goal = { casus_belli = make_puppet_no_add_wargoal }
+			attacker_goal = { casus_belli = scripted_war }
 			defender_goal = { casus_belli = humiliate_no_infamy }
 		}
 		ai_chance = { factor = 0 }
@@ -54,36 +55,54 @@ country_event = {
 
 	trigger = {
 		tag = SPC
-		has_country_flag = portuguese_intervention
-		has_global_flag = eighteenthirty_startdate
-		POR = { vassal_of = THIS }
+		has_global_flag = portuguese_intervention
+		POR = { has_country_flag = lost_the_war }
 		war = no
 		is_vassal = no
 	}
 
 	mean_time_to_happen = { days = 1 }
 
+	immediate = { clr_global_flag = portuguese_intervention }
+
 	option = {
 		name = "EVTOPTA00008"
-		badboy = -5
-		release_vassal = POR
-		POR = { country_event = 8043209 }
-	}
-	option = {
-		name = "EVTOPTB00008"
-		badboy = 10
-		release_vassal = POR
+		badboy = -2
+		prestige = 15
+		relation = { who = POR value = 150 }
+		create_alliance = POR
+		diplomatic_influence = { who = POR value = 600 }
 		POR = {
-			country_event = 80432010
-			any_owned = { limit = { NOT = { is_core = POR } } secede_province = SPC }
+			country_event = 8043209
+			any_owned = {
+				limit = { NOT = { is_core = POR } continent = europe }
+				secede_province = SPC
+			}
 		}
 	}
+	#option = {
+	#	name = "EVTOPTB00008"
+	#	badboy = 10
+	#	release_vassal = POR
+	#	POR = {
+	#		country_event = 80432010
+	#		any_owned = { limit = { NOT = { is_core = POR } } secede_province = SPC }
+	#	}
+	#}
 	option = {
 		name = "EVTOPTC00008"
-		badboy = 20
+		badboy = 5
+		prestige = 15
+		create_vassal = POR
+		relation = { who = POR value = 150 }
+		create_alliance = POR
+		diplomatic_influence = { who = POR value = 600 }
 		POR = {
 			country_event = 80432011
-			any_owned = { limit = { NOT = { is_core = POR } } secede_province = SPC }
+			any_owned = {
+				limit = { NOT = { is_core = POR } continent = europe }
+				secede_province = SPC
+			}
 		}
 	}
 }
@@ -98,7 +117,9 @@ country_event = {
 		name = "EVTOPTA00009"
 		prestige = -15
 		any_pop = { militancy = 3 }
+		clr_country_flag = lost_the_war
 		clr_global_flag = por_liberal_victory
+		set_global_flag = por_absolutist_victory
 		ruling_party_ideology = reactionary
 		government = absolute_monarchy
 		political_reform = none_voting
@@ -110,17 +131,43 @@ country_event = {
 	}
 }
 
+#country_event = {
+#	id = 80432010
+#	title = "EVTNAME00010"
+#	desc = "EVTDESC00010"
+#	picture = "spanish_victory"
+#	is_triggered_only = yes
+#	option = {
+#		name = "EVTOPTA00010"
+#		prestige = -25
+#		any_pop = { militancy = 4 }
+#		clr_country_flag = lost_the_war
+#		clr_global_flag = por_liberal_victory
+#		set_global_flag = por_absolutist_victory
+#		government = absolute_monarchy
+#		political_reform = none_voting
+#		political_reform = party_appointed
+#		political_reform = no_meeting
+#		political_reform = state_press
+#		political_reform = state_controlled
+#		political_reform = underground_parties
+#	}
+#}
+
 country_event = {
-	id = 80432010
-	title = "EVTNAME00010"
-	desc = "EVTDESC00010"
+	id = 80432011
+	title = "EVTNAME00011"
+	desc = "EVTDESC00011"
 	picture = "spanish_victory"
 	is_triggered_only = yes
 	option = {
-		name = "EVTOPTA00010"
-		prestige = -25
+		name = "EVTOPTA00011"
+		prestige = -50
 		any_pop = { militancy = 5 }
+		clr_country_flag = lost_the_war
 		clr_global_flag = por_liberal_victory
+		set_global_flag = por_absolutist_victory
+		set_country_flag = colony_exemption
 		government = absolute_monarchy
 		political_reform = none_voting
 		political_reform = party_appointed
@@ -132,22 +179,27 @@ country_event = {
 }
 
 country_event = {
-	id = 80432011
-	title = "EVTNAME00011"
-	desc = "EVTDESC00011"
-	picture = "spanish_victory"
-	is_triggered_only = yes
+	id = 8043210
+	title = "Liberalism Prevails"
+	desc = "LIBPORVIC"
+	picture = portuguese_restoration
+	fire_only_once = yes
+	
+	trigger = {
+		tag = POR
+		has_global_flag = portuguese_intervention
+		NOT = { has_country_flag = lost_the_war }
+		war = no
+		is_vassal = no
+	}
+
+	mean_time_to_happen = { days = 1 }
+
+	immediate = { clr_global_flag = portuguese_intervention }
+
 	option = {
-		name = "EVTOPTA00011"
-		prestige = -50
-		any_pop = { militancy = 10 }
-		clr_global_flag = por_liberal_victory
-		government = absolute_monarchy
-		political_reform = none_voting
-		political_reform = party_appointed
-		political_reform = no_meeting
-		political_reform = state_press
-		political_reform = state_controlled
-		political_reform = underground_parties
+		name = "The claws of absolutism won't catch us"
+		prestige = 15
+		any_pop = { militancy = -3 }
 	}
 }
