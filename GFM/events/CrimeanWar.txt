@@ -382,7 +382,9 @@ country_event = {
         name = "Maybe we can count on them?"
         war_exhaustion = -10
         set_country_flag = danube_occupied
-        relation = { who = FROM value = 50 }
+        relation = { who = FROM value = 25 }
+        diplomatic_influence = { who = MOL value = -50 }
+        diplomatic_influence = { who = WAL value = -50 }
 		ai_chance = { factor = 1 }
     }
 }
@@ -416,13 +418,11 @@ country_event = {
         badboy = -5
         random_country = { limit = { primary_culture = french capital = 425 has_global_flag = treaty_of_paris_1856 } relation = { who = THIS value = 50 } }
         random_country = { limit = { primary_culture = british OR = { tag = ENG tag = ENL } has_global_flag = treaty_of_paris_1856 has_country_flag = england_protecting_interests } relation = { who = THIS value = 50 } }
-        random_owned = { limit = { owner = { is_our_vassal = WAL } } owner = { release_vassal = WAL } FROM = { create_vassal = WAL create_alliance = WAL } }
-        random_owned = { limit = { owner = { is_our_vassal = MOL } } owner = { release_vassal = MOL } FROM = { create_vassal = MOL create_alliance = MOL } }
+        random_owned = { limit = { owner = { FROM = { tag = RUS } is_our_vassal = WAL } } owner = { release_vassal = WAL leave_alliance = WAL } RUS = { create_vassal = WAL create_alliance = WAL } }
+        random_owned = { limit = { owner = { FROM = { tag = RUS }  is_our_vassal = MOL } } owner = { release_vassal = MOL leave_alliance = MOL } RUS = { create_vassal = MOL create_alliance = MOL } }
         random_country = { limit = { tag = RUS has_global_flag = treaty_of_paris_russia } relation = { who = THIS value = 50 } MOL = { government = colonial_company_4 } diplomatic_influence = { who = MOL value = 400 } WAL = { government = colonial_company_4 }  diplomatic_influence = { who = WAL value = 400 } }
-		random_country = { limit = { tag = WAL vassal_of = TUR has_global_flag = treaty_of_paris_1856 } government = colonial_company }
-        random_country = { limit = { tag = MOL vassal_of = TUR has_global_flag = treaty_of_paris_1856 } government = colonial_company }
         random_country = { limit = { tag = TUR has_global_flag = treaty_of_paris_1856 } country_event = 801128 }
-        ai_chance = { factor = 1 }
+        ai_chance = { factor = 9 }
     }
 
     option = {
@@ -460,7 +460,7 @@ country_event = {
         WAL = { clr_country_flag = colony_exemption }
         MOL = { clr_country_flag = colony_exemption }
         FROM = { clr_country_flag = occupied_danube }
-        war = { target = FROM attacker_goal = { casus_belli = steal_puppet_no_infamy country = MOL } attacker_goal = { casus_belli = steal_puppet_no_infamy country = WAL } defender_goal = { casus_belli = status_quo } }
+        war = { target = FROM attacker_goal = { casus_belli = steal_puppet_no_infamy } defender_goal = { casus_belli = status_quo } }
 		ai_chance = { factor = 1 }
     }
 }
@@ -490,16 +490,28 @@ country_event = {
 
     option = {
         name = "We can work with this arrangement..."
-		random_country = { limit = { primary_culture = french owns = 425 } diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } }
-		random_country = { limit = { primary_culture = british owns = 300 } diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } }
-		641 = { owner = { diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } } }
-		720 = { owner = { diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } } }
-		diplomatic_influence = { who = MOL value = 200 } 
-        diplomatic_influence = { who = WAL value = 200 }
-        RUS = { diplomatic_influence = { who = MOL value = 100 } diplomatic_influence = { who = WAL value = 100 } }
-        WAL = { clr_country_flag = colony_exemption }
-        MOL = { clr_country_flag = colony_exemption }
-        FROM = { clr_country_flag = occupied_danube }
+        random_country = { limit = { has_country_flag = danube_lost is_our_vassal = WAL } release_vassal = WAL leave_alliance = WAL THIS = { create_vassal = WAL create_alliance = WAL } }
+        random_country = { limit = { has_country_flag = danube_lost is_our_vassal = MOL } release_vassal = MOL leave_alliance = MOL THIS = { create_vassal = MOL create_alliance = MOL } }
+        random_country = { limit = { tag = WAL vassal_of = TUR } government = colonial_company }
+        random_country = { limit = { tag = MOL vassal_of = TUR } government = colonial_company }
+		random_country = { limit = { tag = WAL vassal_of = RUS } government = colonial_company_4 }
+        random_country = { limit = { tag = MOL vassal_of = RUS } government = colonial_company_4 }
+        random_owned = { limit = { owned_by = RUS } owner = { diplomatic_influence = { who = MOL value = 600 } diplomatic_influence = { who = WAL value = 600 } } }
+        random_owned = { 
+            limit = { owned_by = TUR }
+            random_country = { limit = { primary_culture = french owns = 425 } diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } }
+		    random_country = { limit = { primary_culture = british owns = 300 } diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } }
+		    owner = {
+		        diplomatic_influence = { who = MOL value = 200 } 
+                diplomatic_influence = { who = WAL value = 200 }
+                641 = { owner = { diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } } }
+		        720 = { owner = { diplomatic_influence = { who = MOL value = 200 } diplomatic_influence = { who = WAL value = 200 } } }
+            }
+            RUS = { diplomatic_influence = { who = MOL value = 150 } diplomatic_influence = { who = WAL value = 150 } }
+            WAL = { clr_country_flag = colony_exemption }
+            MOL = { clr_country_flag = colony_exemption }
+        }
+        random_country = { limit = { has_country_flag = occupied_danube } clr_country_flag = occupied_danube clr_country_flag = danube_lost diplomatic_influence = { who = MOL value = -500 } diplomatic_influence = { who = WAL value = -500 } }
         ai_chance = { factor = 1 }
     }
 }
