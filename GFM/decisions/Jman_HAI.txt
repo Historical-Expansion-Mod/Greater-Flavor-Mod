@@ -83,7 +83,7 @@ political_decisions = {
     form_national_guard = {
         picture = force_publique
         potential = {
-            OR = { tag = HAI AND = { tag = FWI has_country_flag = haiti_formed_FWI } }
+            OR = { tag = HAI AND = { tag = FWI has_country_flag = claim_glp_mtq } }
             NOT = { has_country_flag = form_national_guard }
         }
         allow = {
@@ -104,7 +104,7 @@ political_decisions = {
         potential = {
             rank = 16
             ai = no
-            OR = { tag = HAI AND = { tag = FWI has_country_flag = haiti_formed_FWI } }
+            OR = { tag = HAI AND = { tag = FWI has_country_flag = claim_glp_mtq } }
             1972 = { OR = { owned_by = THIS owner = { civilized = no } } }
             NOT = { has_country_flag = found_libreville has_country_modifier = recently_lost_war }
         }
@@ -132,39 +132,95 @@ political_decisions = { #sorry Jman, adding this here. Made by Wobboppler
 	form_french_caribbean = {
 		picture = map_caribbean
 		potential = {
-            has_country_flag = claim_glp_mtq
-            tag = HAI
-			FWI = { exists = no }
+            is_culture_group = african_diaspora_cultures
+            OR = {
+                tag = BLZ
+                AND = {
+                    OR = { tag = AMA tag = GUY tag = RIG }
+                    has_country_flag = federal_guiana
+                }
+                AND = {
+                    tag = HAI
+                    has_country_flag = claim_glp_mtq
+                }
+            }
         }
 		
 		allow = {
 			war = no
 			is_vassal = no
-			revolution_n_counterrevolution = 1
-			prestige = 50
-            rank = 16
+			#revolution_n_counterrevolution = 1
+			#prestige = 50
+            #rank = 16
 			NOT = { has_country_modifier = recently_lost_war }
-            total_amount_of_ships = 35
-			#State checks with an OR inside are always TRUE for some reason
-            2213 = { owned_by = THIS }
-            2215 = { owned_by = THIS }
-            3284 = { owned_by = THIS }
-            3319 = { owned_by = THIS }
-            3320 = { owned_by = THIS }
-			FWI = { all_core = { OR = { owned_by = THIS owner = { in_sphere = THIS } owner = { vassal_of = THIS } empty = yes } } }
+			OR = {
+                AND = {
+                    OR = { tag = BLZ tag = AMA }
+                    JAM = { all_core = { OR = { owned_by = THIS OR = { owner = { OR = { vassal_of = THIS in_sphere = THIS } } } } } }
+                }
+                AND = {
+                    OR = { tag = HAI tag = RIG }
+                    FWI = { all_core = { OR = { owned_by = THIS OR = { owner = { OR = { vassal_of = THIS in_sphere = THIS } } } } } }
+                }
+                AND = {
+                    tag = GUY
+                    NAN = { all_core = { OR = { owned_by = THIS OR = { owner = { OR = { vassal_of = THIS in_sphere = THIS } } } } } }
+                }
+            }
 		}
 		
 		effect = {
-			set_country_flag = haiti_formed_FWI
             set_country_flag = claimed_the_caribbean
 			badboy = 10
-			change_tag = FWI
-			HAI_2214 = { add_core = FWI }
-            ENG_203 = { add_core = FWI }
-            ENG_2224 = { add_core = FWI }
-            ENG_2228 = { add_core = FWI }
-			SPA_2209 = { add_core = FWI }
-            2234 = { add_core = FWI }
+            random_owned = {
+                limit = { OR = { owned_by = BLZ owned_by = AMA } }
+                any_country = {
+                    limit = {
+                        in_sphere = THIS
+                        any_owned_province = { is_core = JAM }
+                    }
+                    any_owned = {
+                        limit = { is_core = JAM }
+                        secede_province = THIS
+                    }
+                }
+                owner = { inherit = JAM change_tag = JAM }
+            }
+            random_owned = {
+                limit = { OR = { owned_by = HAI owned_by = RIG } }
+                any_country = {
+                    limit = {
+                        in_sphere = THIS
+                        any_owned_province = { is_core = FWI }
+                    }
+                    any_owned = {
+                        limit = { is_core = FWI }
+                        secede_province = THIS
+                    }
+                }
+                owner = { inherit = FWI change_tag = FWI }
+            }
+            random_owned = {
+                limit = { owned_by = GUY }
+                any_country = {
+                    limit = {
+                        in_sphere = THIS
+                        any_owned_province = { is_core = NAN }
+                    }
+                    any_owned = {
+                        limit = { is_core = NAN }
+                        secede_province = THIS
+                    }
+                }
+                owner = { inherit = NAN change_tag = NAN }
+            }
+            HAI_2213 = { add_core = THIS}
+			HAI_2214 = { add_core = THIS }
+            ENG_203 = { add_core = THIS }
+            ENG_2224 = { add_core = THIS }
+            ENG_2228 = { add_core = THIS }
+			SPA_2209 = { add_core = THIS }
+            2234 = { add_core = THIS }
             3393 = { add_core = THIS }
 			any_country = {
                 limit = {
@@ -178,12 +234,12 @@ political_decisions = { #sorry Jman, adding this here. Made by Wobboppler
                             province_id = 3393
                         }
                     }
-                    NOT = { has_country_flag = slave_revolution }
+                    NOT = { in_sphere = THIS has_country_flag = slave_revolution }
                 }
-                relation = { who = FWI value = -400 }
-                diplomatic_influence = { who = FWI value = -400 }
-                leave_alliance = FWI
-                end_military_access = FWI
+                relation = { who = THIS value = -400 }
+                diplomatic_influence = { who = THIS value = -400 }
+                leave_alliance = THIS
+                end_military_access = THIS
             }
             random_owned = {
                 limit = {
@@ -199,8 +255,26 @@ political_decisions = { #sorry Jman, adding this here. Made by Wobboppler
                 }
                 political_reform = federalism
             }
+            random_owned = {
+                limit = { owner = { NOT = { has_country_flag = claim_glp_mtq } } }
+                owner = { country_event = 45650002 }
+            }
+            random_owned = {
+                limit = { owner = { has_country_flag = federal_guiana } }
+                owner = {
+                    set_country_flag = guianas_belize_claimed
+                    country_event = 45650003
+                }
+            }
+            random_owned = {
+                limit = { owner = { NOT = { AND = { has_country_flag = claim_glp_mtq has_country_flag = federal_guiana } } } }
+                owner = {
+                    set_country_flag = guianas_belize_claimed
+                    MSK = { all_core = { add_core = THIS } }
+                    country_event = 45650004
+                }
+            }
 		}
-		
 		ai_will_do = { factor = 1 modifier = { factor = 0 badboy = 0.6}}
 	}
 
